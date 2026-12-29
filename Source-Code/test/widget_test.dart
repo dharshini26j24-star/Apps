@@ -14,6 +14,58 @@ void main() {
   });
 
   testWidgets(
+      'LicensesScreen explains all 7 legal concepts with illustrations, search, and practical examples',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final router = createAppRouter(initialLocation: AppRoutes.licenses);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(LicensiaApp(router: router));
+    await tester.pumpAndSettle();
+
+    // All 7 concept filter chips are visible
+    for (final label in const [
+      'Copyright',
+      'Creative Commons',
+      'Ownership',
+      'Permission',
+      'Restrictions',
+      'Licensing',
+      'Public Domain',
+    ]) {
+      expect(find.text(label), findsWidgets);
+    }
+
+    // Search filters directly to Public Domain
+    await tester.enterText(
+      find.byKey(const ValueKey('licenses_search_field')),
+      'NASA',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Example: Classic Literature & NASA Imagery'), findsOneWidget);
+
+    // Open Do & Avoid guide dialog
+    final listScrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('detail_concept_public_domain')),
+      300,
+      scrollable: listScrollable,
+    );
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('detail_concept_public_domain')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('detail_concept_public_domain')));
+    await tester.pumpAndSettle();
+    expect(find.text('Best Practices (Do)'), findsOneWidget);
+    expect(find.text('Common Pitfalls (Avoid)'), findsOneWidget);
+  });
+
+  testWidgets(
       'Dynamic Dashboard filters categories, cycles daily tips, shows CC licenses and runs quizzes',
       (tester) async {
     tester.view.physicalSize = const Size(1280, 1000);
