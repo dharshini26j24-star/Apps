@@ -13,6 +13,100 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
   });
 
+  testWidgets(
+      'Dynamic Dashboard filters categories, cycles daily tips, shows CC licenses and runs quizzes',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final router = createAppRouter(initialLocation: AppRoutes.dashboard);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(LicensiaApp(router: router));
+    await tester.pumpAndSettle();
+
+    final listScrollable = find.byType(Scrollable).first;
+
+    // Daily Legal Tip rotates cleanly
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('next_tip_btn')),
+      300,
+      scrollable: listScrollable,
+    );
+    await tester.ensureVisible(find.byKey(const ValueKey('next_tip_btn')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Remember TASL for Creative Commons Attribution'),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const ValueKey('next_tip_btn')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('NonCommercial (NC) Applies to Use, Not the User'),
+      findsOneWidget,
+    );
+
+    // Learning Categories filter Popular Topics
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('category_chip_open_source')),
+      300,
+      scrollable: listScrollable,
+    );
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('category_chip_open_source')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('category_chip_open_source')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('MIT vs Apache 2.0 vs GPL: Choosing Software Licenses'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Trade License Renewal Timelines & Grace Periods'),
+      findsNothing,
+    );
+
+    // Creative Commons Information section renders
+    await tester.scrollUntilVisible(
+      find.text('Creative Commons Information'),
+      300,
+      scrollable: listScrollable,
+    );
+    expect(find.text('CC BY'), findsOneWidget);
+    expect(find.text('CC BY-SA'), findsOneWidget);
+
+    // Interactive Quiz runs and saves score
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('start_quiz_quiz_compliance')),
+      300,
+      scrollable: listScrollable,
+    );
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('start_quiz_quiz_compliance')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('start_quiz_quiz_compliance')));
+    await tester.pumpAndSettle();
+
+    // Answer Q1 & Q2
+    await tester.tap(find.byKey(const ValueKey('quiz_option_1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('quiz_dialog_next_btn')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('quiz_option_0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('quiz_dialog_next_btn')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('You scored 2 / 2 (100%)'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('quiz_dialog_finish_btn')));
+    await tester.pumpAndSettle();
+  });
+
   test('UserProfile serializes and deserializes with progress, quizzes, and bookmarks',
       () {
     final starter = UserProfile.starter(
