@@ -1,9 +1,11 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../config/app_config.dart';
+import '../theme/app_theme.dart';
+import 'responsive_layout.dart';
 
-/// Navigation item descriptor shared across mobile bottom bar and web rail.
+/// Navigation item descriptor shared across mobile, tablet, and desktop shells.
 class ShellDestination {
   const ShellDestination({
     required this.label,
@@ -16,9 +18,10 @@ class ShellDestination {
   final IconData selectedIcon;
 }
 
-/// Responsive application shell that adapts seamlessly between:
-/// - Android APK / narrow screens: bottom [NavigationBar]
-/// - Web Portal / tablet & desktop (>= 840px): collapsible/extended [NavigationRail]
+/// Three-tier responsive application shell:
+/// - Mobile (< 600px): Bottom [NavigationBar]
+/// - Tablet (600px - 1199px): Compact [NavigationRail]
+/// - Desktop (>= 1200px): Extended white & blue sidebar [NavigationRail]
 class AdaptiveShell extends StatelessWidget {
   const AdaptiveShell({
     super.key,
@@ -31,27 +34,27 @@ class AdaptiveShell extends StatelessWidget {
     ShellDestination(
       label: 'Dashboard',
       icon: Icons.dashboard_outlined,
-      selectedIcon: Icons.dashboard,
+      selectedIcon: Icons.dashboard_rounded,
     ),
     ShellDestination(
       label: 'Licenses',
       icon: Icons.verified_user_outlined,
-      selectedIcon: Icons.verified_user,
+      selectedIcon: Icons.verified_user_rounded,
     ),
     ShellDestination(
       label: 'Applications',
       icon: Icons.assignment_outlined,
-      selectedIcon: Icons.assignment,
+      selectedIcon: Icons.assignment_rounded,
     ),
     ShellDestination(
       label: 'Compliance',
       icon: Icons.gavel_outlined,
-      selectedIcon: Icons.gavel,
+      selectedIcon: Icons.gavel_rounded,
     ),
     ShellDestination(
       label: 'Settings',
       icon: Icons.tune_outlined,
-      selectedIcon: Icons.tune,
+      selectedIcon: Icons.tune_rounded,
     ),
   ];
 
@@ -64,39 +67,53 @@ class AdaptiveShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
-    final useWebPortalRail = width >= AppConfig.webPortalBreakpoint;
-    final extendedRail = width >= AppConfig.wideDesktopBreakpoint;
+    final layout = ResponsiveLayout.of(context);
     final colors = Theme.of(context).colorScheme;
 
-    if (useWebPortalRail) {
+    if (layout != DeviceLayout.mobile) {
+      final isDesktop = layout == DeviceLayout.desktop;
       return Scaffold(
         body: Row(
           children: [
             NavigationRail(
               selectedIndex: navigationShell.currentIndex,
               onDestinationSelected: _onSelect,
-              extended: extendedRail,
-              minExtendedWidth: 230,
+              extended: isDesktop,
+              minExtendedWidth: 248,
+              labelType: isDesktop
+                  ? NavigationRailLabelType.none
+                  : NavigationRailLabelType.all,
               leading: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 16, 12, 20),
+                padding: EdgeInsets.fromLTRB(
+                  isDesktop ? 16 : 8,
+                  18,
+                  isDesktop ? 16 : 8,
+                  20,
+                ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(8),
+                      padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: colors.primary,
-                        borderRadius: BorderRadius.circular(12),
+                        gradient: LicensiaTheme.heroGradient,
+                        borderRadius: BorderRadius.circular(14),
+                        boxShadow: [
+                          BoxShadow(
+                            color: colors.primary.withValues(alpha: 0.25),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
                       ),
-                      child: Icon(
-                        Icons.verified_user,
-                        color: colors.onPrimary,
-                        size: 20,
+                      child: const Icon(
+                        Icons.verified_user_rounded,
+                        color: Colors.white,
+                        size: 22,
                       ),
                     ),
-                    if (extendedRail) ...[
-                      const SizedBox(width: 10),
+                    if (isDesktop) ...[
+                      const SizedBox(width: 12),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -105,14 +122,17 @@ class AdaptiveShell extends StatelessWidget {
                             style: Theme.of(context)
                                 .textTheme
                                 .titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w800),
+                                ?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 0.8,
+                                ),
                           ),
                           Text(
                             AppConfig.platformLabel,
                             style: Theme.of(context)
                                 .textTheme
                                 .labelSmall
-                                ?.copyWith(color: colors.onSurfaceVariant),
+                                ?.copyWith(color: colors.primary),
                           ),
                         ],
                       ),
@@ -132,7 +152,7 @@ class AdaptiveShell extends StatelessWidget {
             VerticalDivider(
               width: 1,
               thickness: 1,
-              color: colors.outlineVariant.withValues(alpha: 0.5),
+              color: colors.outlineVariant,
             ),
             Expanded(child: navigationShell),
           ],
