@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [777bbd9] - 2026-12-29 21:27:37 IST
+
+- **Progression**: `cb5aca4` --> `2027556` --> `777bbd9`
+- **Old Commit Hash**: `cb5aca4`
+- **New Commit Hash**: `777bbd9`
+- **Timestamp (IST)**: `2026-12-29 21:27:37 IST`
+- **Commit Message**: `feat(auth): implement Firebase Auth with register, login, logout, reset, verification, and guest access`
+
+### Progression Summary
+Added `firebase_core` and `firebase_auth` with safe startup initialization (`FirebaseInitializer`), `AuthUser`, `AuthValidators` (live 8+ char, mixed-case, numeric, and special-char password rules), and `AuthService` with automatic offline fallback.
+Built `RegisterScreen`, `ForgotPasswordScreen`, `VerifyEmailScreen`, and upgraded `LoginScreen` and `SettingsScreen` with working registration, login, logout, password reset, email verification, and guest access.
+Wired `/register`, `/forgot-password`, and `/verify-email` into `AppRouter`; `flutter analyze` reported 0 issues and all 12 unit and widget tests pass.
+
+### Keylogger Report
+The newest log, 2026-12-29__19-17-21.log, remains unchanged since the initial session capture.
+No newer `.log` file was written in `setup/keylogger/Windows/logs/` during this Firebase Authentication milestone.
+No files under `setup/` or the keylogger source were modified in this commit.
+
+---
+
 ## [cb5aca4] - 2026-12-29 21:17:00 IST
 
 - **Progression**: `530a028` --> `7d778e4` --> `cb5aca4`
