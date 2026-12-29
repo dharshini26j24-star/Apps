@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [cb5aca4] - 2026-12-29 21:17:00 IST
+
+- **Progression**: `530a028` --> `7d778e4` --> `cb5aca4`
+- **Old Commit Hash**: `530a028`
+- **New Commit Hash**: `cb5aca4`
+- **Timestamp (IST)**: `2026-12-29 21:17:00 IST`
+- **Commit Message**: `feat(welcome): add LICENSIA intro screen with Get Started, Login, and Explore`
+
+### Progression Summary
+Added `WelcomeScreen` introducing LICENSIA with its purpose, three key benefits, and four legal awareness objectives in a responsive Material 3 white-and-blue layout.
+Wired working Get Started (`/`), Login (`/login`), and Explore (`/licenses`) buttons and built a validated `LoginScreen` backed by persisted sign-in state in `AppState` and `LocalStorageService`.
+Updated `AppRouter` to launch on `/welcome`, added a Settings link to revisit the introduction, and verified `flutter analyze` (0 issues) with all 8 widget tests passing.
+
+### Keylogger Report
+The newest log, 2026-12-29__19-17-21.log, remains unchanged since the initial session capture.
+No newer `.log` file was written in `setup/keylogger/Windows/logs/` during this welcome-screen milestone.
+No files under `setup/` or the keylogger source were modified in this commit.
+
+---
+
 ## [530a028] - 2026-12-29 21:08:02 IST
 
 - **Progression**: `e33fabb` --> `9c66394` --> `530a028`
