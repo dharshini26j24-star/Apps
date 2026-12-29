@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [581ec07] - 2026-12-29 21:39:07 IST
+
+- **Progression**: `777bbd9` --> `6aaa82a` --> `581ec07`
+- **Old Commit Hash**: `777bbd9`
+- **New Commit Hash**: `581ec07`
+- **Timestamp (IST)**: `2026-12-29 21:39:07 IST`
+- **Commit Message**: `feat(profile): add user profiles with avatar, language, progress, quiz history, bookmarks, and editable settings`
+
+### Progression Summary
+Added `UserProfile`, `LearningProgress`, `QuizHistoryEntry`, `BookmarkItem`, and offline-first `ProfileRepository` wired into `AppState` with automatic sync on auth sign-in and registration.
+Built `ProfileAvatar` (custom photo URL with 6 built-in gradient avatar presets) and `ProfileScreen` (`/profile`) displaying learning progress, quiz history, removable bookmarks, preferred language selector, and editable account settings.
+Linked `/profile` from the Dashboard header avatar and Settings screen; `flutter analyze` reported 0 issues and all 14 unit and widget tests pass.
+
+### Keylogger Report
+The newest log, 2026-12-29__19-17-21.log, remains unchanged since the initial session capture.
+No newer `.log` file was written in `setup/keylogger/Windows/logs/` during this user-profile milestone.
+No files under `setup/` or the keylogger source were modified in this commit.
+
+---
+
 ## [777bbd9] - 2026-12-29 21:27:37 IST
 
 - **Progression**: `cb5aca4` --> `2027556` --> `777bbd9`
