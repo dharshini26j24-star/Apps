@@ -10,6 +10,7 @@ import '../../features/auth/presentation/verify_email_screen.dart';
 import '../../features/compliance/presentation/compliance_screen.dart';
 import '../../features/dashboard/presentation/dashboard_screen.dart';
 import '../../features/licenses/presentation/licenses_screen.dart';
+import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/welcome/presentation/welcome_screen.dart';
 import '../widgets/adaptive_shell.dart';
@@ -45,6 +46,11 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.welcome}) {
         path: AppRoutes.verifyEmail,
         name: AppRoutes.verifyEmailName,
         builder: (context, state) => const VerifyEmailScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.profile,
+        name: AppRoutes.profileName,
+        builder: (context, state) => const ProfileScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

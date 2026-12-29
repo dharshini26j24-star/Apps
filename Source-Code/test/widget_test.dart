@@ -4,12 +4,75 @@ import 'package:licensia/core/router/app_router.dart';
 import 'package:licensia/core/router/app_routes.dart';
 import 'package:licensia/core/theme/app_theme.dart';
 import 'package:licensia/features/auth/data/auth_validators.dart';
+import 'package:licensia/features/profile/data/user_profile.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
+
+  test('UserProfile serializes and deserializes with progress, quizzes, and bookmarks',
+      () {
+    final starter = UserProfile.starter(
+      name: 'Priya Nair',
+      email: 'priya@licensia.org',
+    );
+    final roundTrip = UserProfile.fromJson(starter.toJson());
+    expect(roundTrip.name, 'Priya Nair');
+    expect(roundTrip.email, 'priya@licensia.org');
+    expect(roundTrip.initials, 'PN');
+    expect(roundTrip.preferredLanguage, 'English');
+    expect(roundTrip.learningProgress.completedModules, 4);
+    expect(roundTrip.quizHistory.length, 3);
+    expect(roundTrip.bookmarks.length, 3);
+  });
+
+  testWidgets('ProfileScreen displays progress, quizzes, bookmarks and saves edits',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final router = createAppRouter(initialLocation: AppRoutes.profile);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(LicensiaApp(router: router));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Learning Progress'), findsOneWidget);
+    expect(find.text('Quiz History'), findsOneWidget);
+    expect(find.text('Saved Bookmarks'), findsOneWidget);
+    expect(find.text('Trade License Renewal Checklist'), findsOneWidget);
+
+    // Remove a bookmark
+    await tester.tap(find.byKey(const ValueKey('remove_bookmark_bm1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Trade License Renewal Checklist'), findsNothing);
+
+    // Edit profile name and save
+    final listScrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('profile_name_field')),
+      300,
+      scrollable: listScrollable,
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('profile_name_field')),
+      'Ananya Rao',
+    );
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('profile_save_btn')),
+      300,
+      scrollable: listScrollable,
+    );
+    await tester.tap(find.byKey(const ValueKey('profile_save_btn')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Profile & account settings saved.'), findsOneWidget);
+    expect(find.text('Ananya Rao'), findsWidgets);
   });
 
   test('AuthValidators enforces strong password and email rules', () {

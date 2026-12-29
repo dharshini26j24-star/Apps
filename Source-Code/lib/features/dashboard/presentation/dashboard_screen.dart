@@ -12,6 +12,7 @@ import '../../../core/widgets/responsive_layout.dart';
 import '../../../core/widgets/section_card.dart';
 import '../../../core/widgets/stat_metric_card.dart';
 import '../../../core/widgets/status_chip.dart';
+import '../../profile/presentation/profile_avatar.dart';
 
 /// Executive overview landing screen for LICENSIA across Mobile, Tablet, and Desktop.
 class LicensiaDashboardScreen extends StatelessWidget {
@@ -38,6 +39,15 @@ class LicensiaDashboardScreen extends StatelessWidget {
                   subtitle:
                       '${appState.workspaceName} • ${AppConfig.appTagline}',
                   showLayoutBadge: true,
+                  trailing: InkWell(
+                    key: const ValueKey('dashboard_profile_btn'),
+                    onTap: () => context.push(AppRoutes.profile),
+                    borderRadius: BorderRadius.circular(999),
+                    child: ProfileAvatar(
+                      profile: appState.userProfile,
+                      radius: 20,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 20),

@@ -1,0 +1,327 @@
+/// Available preferred languages for LICENSIA users.
+const List<String> kSupportedLanguages = <String>[
+  'English',
+  'Hindi',
+  'Tamil',
+  'Telugu',
+  'Kannada',
+  'Marathi',
+  'Bengali',
+];
+
+/// Built-in avatar preset identifiers so profile pictures work reliably offline.
+const List<String> kAvatarPresets = <String>[
+  'navy_shield',
+  'royal_badge',
+  'sky_compass',
+  'teal_scale',
+  'indigo_cap',
+  'slate_star',
+];
+
+/// Tracks module completion and study streak for legal awareness learning.
+class LearningProgress {
+  const LearningProgress({
+    required this.completedModules,
+    required this.totalModules,
+    required this.streakDays,
+    required this.hoursLearned,
+  });
+
+  final int completedModules;
+  final int totalModules;
+  final int streakDays;
+  final double hoursLearned;
+
+  double get completionRate =>
+      totalModules <= 0 ? 0.0 : (completedModules / totalModules).clamp(0.0, 1.0);
+
+  int get completionPercent => (completionRate * 100).round();
+
+  LearningProgress copyWith({
+    int? completedModules,
+    int? totalModules,
+    int? streakDays,
+    double? hoursLearned,
+  }) {
+    return LearningProgress(
+      completedModules: completedModules ?? this.completedModules,
+      totalModules: totalModules ?? this.totalModules,
+      streakDays: streakDays ?? this.streakDays,
+      hoursLearned: hoursLearned ?? this.hoursLearned,
+    );
+  }
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'completedModules': completedModules,
+        'totalModules': totalModules,
+        'streakDays': streakDays,
+        'hoursLearned': hoursLearned,
+      };
+
+  factory LearningProgress.fromJson(Map<String, dynamic> json) {
+    return LearningProgress(
+      completedModules: (json['completedModules'] as num?)?.toInt() ?? 0,
+      totalModules: (json['totalModules'] as num?)?.toInt() ?? 6,
+      streakDays: (json['streakDays'] as num?)?.toInt() ?? 0,
+      hoursLearned: (json['hoursLearned'] as num?)?.toDouble() ?? 0.0,
+    );
+  }
+}
+
+/// Recorded result of a completed legal awareness or licensing quiz.
+class QuizHistoryEntry {
+  const QuizHistoryEntry({
+    required this.id,
+    required this.topicTitle,
+    required this.score,
+    required this.totalQuestions,
+    required this.completedAt,
+  });
+
+  final String id;
+  final String topicTitle;
+  final int score;
+  final int totalQuestions;
+  final String completedAt;
+
+  int get percentage => totalQuestions <= 0
+      ? 0
+      : ((score / totalQuestions) * 100).round().clamp(0, 100);
+
+  bool get passed => percentage >= 60;
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'id': id,
+        'topicTitle': topicTitle,
+        'score': score,
+        'totalQuestions': totalQuestions,
+        'completedAt': completedAt,
+      };
+
+  factory QuizHistoryEntry.fromJson(Map<String, dynamic> json) {
+    return QuizHistoryEntry(
+      id: (json['id'] as String?) ?? '',
+      topicTitle: (json['topicTitle'] as String?) ?? 'Quiz',
+      score: (json['score'] as num?)?.toInt() ?? 0,
+      totalQuestions: (json['totalQuestions'] as num?)?.toInt() ?? 5,
+      completedAt: (json['completedAt'] as String?) ?? '',
+    );
+  }
+}
+
+/// Saved bookmark pointing to a legal awareness guide or licensing module.
+class BookmarkItem {
+  const BookmarkItem({
+    required this.id,
+    required this.title,
+    required this.category,
+    required this.routePath,
+    required this.savedAt,
+  });
+
+  final String id;
+  final String title;
+  final String category;
+  final String routePath;
+  final String savedAt;
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'id': id,
+        'title': title,
+        'category': category,
+        'routePath': routePath,
+        'savedAt': savedAt,
+      };
+
+  factory BookmarkItem.fromJson(Map<String, dynamic> json) {
+    return BookmarkItem(
+      id: (json['id'] as String?) ?? '',
+      title: (json['title'] as String?) ?? '',
+      category: (json['category'] as String?) ?? 'General',
+      routePath: (json['routePath'] as String?) ?? '/licenses',
+      savedAt: (json['savedAt'] as String?) ?? '',
+    );
+  }
+}
+
+/// Complete LICENSIA user profile model persisted offline-first.
+class UserProfile {
+  const UserProfile({
+    required this.name,
+    required this.email,
+    required this.avatarPresetId,
+    this.photoUrl,
+    required this.preferredLanguage,
+    required this.organization,
+    required this.notificationsEnabled,
+    required this.learningProgress,
+    required this.quizHistory,
+    required this.bookmarks,
+  });
+
+  final String name;
+  final String email;
+  final String avatarPresetId;
+  final String? photoUrl;
+  final String preferredLanguage;
+  final String organization;
+  final bool notificationsEnabled;
+  final LearningProgress learningProgress;
+  final List<QuizHistoryEntry> quizHistory;
+  final List<BookmarkItem> bookmarks;
+
+  String get initials {
+    final parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) return 'LU';
+    if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
+    return (parts.first.substring(0, 1) + parts.last.substring(0, 1))
+        .toUpperCase();
+  }
+
+  UserProfile copyWith({
+    String? name,
+    String? email,
+    String? avatarPresetId,
+    String? photoUrl,
+    bool clearPhotoUrl = false,
+    String? preferredLanguage,
+    String? organization,
+    bool? notificationsEnabled,
+    LearningProgress? learningProgress,
+    List<QuizHistoryEntry>? quizHistory,
+    List<BookmarkItem>? bookmarks,
+  }) {
+    return UserProfile(
+      name: name ?? this.name,
+      email: email ?? this.email,
+      avatarPresetId: avatarPresetId ?? this.avatarPresetId,
+      photoUrl: clearPhotoUrl ? null : (photoUrl ?? this.photoUrl),
+      preferredLanguage: preferredLanguage ?? this.preferredLanguage,
+      organization: organization ?? this.organization,
+      notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
+      learningProgress: learningProgress ?? this.learningProgress,
+      quizHistory: quizHistory ?? this.quizHistory,
+      bookmarks: bookmarks ?? this.bookmarks,
+    );
+  }
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'name': name,
+        'email': email,
+        'avatarPresetId': avatarPresetId,
+        'photoUrl': photoUrl,
+        'preferredLanguage': preferredLanguage,
+        'organization': organization,
+        'notificationsEnabled': notificationsEnabled,
+        'learningProgress': learningProgress.toJson(),
+        'quizHistory': quizHistory.map((e) => e.toJson()).toList(),
+        'bookmarks': bookmarks.map((e) => e.toJson()).toList(),
+      };
+
+  factory UserProfile.fromJson(Map<String, dynamic> json) {
+    final rawQuiz = json['quizHistory'];
+    final rawBookmarks = json['bookmarks'];
+    final rawProgress = json['learningProgress'];
+
+    return UserProfile(
+      name: (json['name'] as String?) ?? 'LICENSIA Member',
+      email: (json['email'] as String?) ?? 'member@licensia.org',
+      avatarPresetId: (json['avatarPresetId'] as String?) ?? 'navy_shield',
+      photoUrl: json['photoUrl'] as String?,
+      preferredLanguage: (json['preferredLanguage'] as String?) ?? 'English',
+      organization: (json['organization'] as String?) ?? 'Default Organization',
+      notificationsEnabled: (json['notificationsEnabled'] as bool?) ?? true,
+      learningProgress: rawProgress is Map<String, dynamic>
+          ? LearningProgress.fromJson(rawProgress)
+          : const LearningProgress(
+              completedModules: 4,
+              totalModules: 6,
+              streakDays: 5,
+              hoursLearned: 3.5,
+            ),
+      quizHistory: rawQuiz is List
+          ? rawQuiz
+              .whereType<Map<String, dynamic>>()
+              .map(QuizHistoryEntry.fromJson)
+              .toList()
+          : const <QuizHistoryEntry>[],
+      bookmarks: rawBookmarks is List
+          ? rawBookmarks
+              .whereType<Map<String, dynamic>>()
+              .map(BookmarkItem.fromJson)
+              .toList()
+          : const <BookmarkItem>[],
+    );
+  }
+
+  factory UserProfile.starter({
+    String name = 'LICENSIA Member',
+    String email = 'member@licensia.org',
+  }) {
+    return UserProfile(
+      name: name,
+      email: email,
+      avatarPresetId: 'navy_shield',
+      preferredLanguage: 'English',
+      organization: 'Default Organization',
+      notificationsEnabled: true,
+      learningProgress: const LearningProgress(
+        completedModules: 4,
+        totalModules: 6,
+        streakDays: 5,
+        hoursLearned: 3.5,
+      ),
+      quizHistory: const <QuizHistoryEntry>[
+        QuizHistoryEntry(
+          id: 'q1',
+          topicTitle: 'Business Licensing Fundamentals',
+          score: 5,
+          totalQuestions: 5,
+          completedAt: '2026-12-28',
+        ),
+        QuizHistoryEntry(
+          id: 'q2',
+          topicTitle: 'Renewal Deadlines & Statutory Rights',
+          score: 4,
+          totalQuestions: 5,
+          completedAt: '2026-12-27',
+        ),
+        QuizHistoryEntry(
+          id: 'q3',
+          topicTitle: 'Workplace Safety & Compliance Audits',
+          score: 3,
+          totalQuestions: 5,
+          completedAt: '2026-12-25',
+        ),
+      ],
+      bookmarks: const <BookmarkItem>[
+        BookmarkItem(
+          id: 'bm1',
+          title: 'Trade License Renewal Checklist',
+          category: 'Licenses',
+          routePath: '/licenses',
+          savedAt: '2026-12-28',
+        ),
+        BookmarkItem(
+          id: 'bm2',
+          title: 'Statutory Processing Timelines & Appeals',
+          category: 'Compliance',
+          routePath: '/compliance',
+          savedAt: '2026-12-27',
+        ),
+        BookmarkItem(
+          id: 'bm3',
+          title: 'New Application Document Standards',
+          category: 'Applications',
+          routePath: '/applications',
+          savedAt: '2026-12-26',
+        ),
+      ],
+    );
+  }
+}

@@ -2,28 +2,36 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../features/auth/data/auth_service.dart';
 import '../../features/auth/data/auth_user.dart';
+import '../../features/profile/data/profile_repository.dart';
+import '../../features/profile/data/user_profile.dart';
 import '../services/local_storage_service.dart';
 
 /// Root application state for LICENSIA.
-/// Manages theme preference, workspace context, and Firebase/offline auth session.
+/// Manages theme preference, workspace context, auth session, and user profile.
 class AppState extends ChangeNotifier {
   AppState({
     LocalStorageService? storage,
     AuthService? authService,
+    ProfileRepository? profileRepository,
   })  : _storage = storage ?? LocalStorageService(),
-        _authService = authService ?? AuthService(storage: storage);
+        _authService = authService ?? AuthService(storage: storage),
+        _profileRepository =
+            profileRepository ?? ProfileRepository(storage: storage);
 
   final LocalStorageService _storage;
   final AuthService _authService;
+  final ProfileRepository _profileRepository;
 
   ThemeMode _themeMode = ThemeMode.system;
   String _workspaceName = 'Default Organization';
   AuthUser? _currentUser;
+  UserProfile _userProfile = UserProfile.starter();
   bool _initialized = false;
 
   ThemeMode get themeMode => _themeMode;
   String get workspaceName => _workspaceName;
   AuthUser? get currentUser => _currentUser;
+  UserProfile get userProfile => _userProfile;
   String? get userEmail => _currentUser?.email;
   bool get isSignedIn => _currentUser != null && !_currentUser!.isGuest;
   bool get isGuest => _currentUser?.isGuest ?? false;
@@ -39,6 +47,11 @@ class AppState extends ChangeNotifier {
     _themeMode = _parseThemeMode(savedTheme);
     _workspaceName = await _storage.getWorkspaceName();
     _currentUser = await _authService.loadCurrentUser();
+    _userProfile = await _profileRepository.loadProfile(
+      fallbackName: _currentUser?.displayName,
+      fallbackEmail: _currentUser?.email,
+    );
+    _workspaceName = _userProfile.organization;
     _initialized = true;
     notifyListeners();
   }
@@ -54,8 +67,73 @@ class AppState extends ChangeNotifier {
     final trimmed = name.trim();
     if (trimmed.isEmpty || trimmed == _workspaceName) return;
     _workspaceName = trimmed;
+    _userProfile = _userProfile.copyWith(organization: trimmed);
     notifyListeners();
     await _storage.saveWorkspaceName(trimmed);
+    await _profileRepository.saveProfile(_userProfile);
+  }
+
+  Future<void> updateProfile({
+    String? name,
+    String? email,
+    String? avatarPresetId,
+    String? photoUrl,
+    bool clearPhotoUrl = false,
+    String? preferredLanguage,
+    String? organization,
+    bool? notificationsEnabled,
+  }) async {
+    _userProfile = _userProfile.copyWith(
+      name: name?.trim().isNotEmpty == true ? name!.trim() : null,
+      email: email?.trim().isNotEmpty == true ? email!.trim() : null,
+      avatarPresetId: avatarPresetId,
+      photoUrl: photoUrl,
+      clearPhotoUrl: clearPhotoUrl,
+      preferredLanguage: preferredLanguage,
+      organization: organization?.trim().isNotEmpty == true
+          ? organization!.trim()
+          : null,
+      notificationsEnabled: notificationsEnabled,
+    );
+    _workspaceName = _userProfile.organization;
+    notifyListeners();
+    await _storage.saveWorkspaceName(_workspaceName);
+    await _profileRepository.saveProfile(_userProfile);
+  }
+
+  bool isBookmarked(String id) {
+    return _userProfile.bookmarks.any((item) => item.id == id);
+  }
+
+  Future<void> toggleBookmark(BookmarkItem item) async {
+    final exists = isBookmarked(item.id);
+    final updated = exists
+        ? _userProfile.bookmarks.where((b) => b.id != item.id).toList()
+        : <BookmarkItem>[item, ..._userProfile.bookmarks];
+    _userProfile = _userProfile.copyWith(bookmarks: updated);
+    notifyListeners();
+    await _profileRepository.saveProfile(_userProfile);
+  }
+
+  Future<void> removeBookmark(String id) async {
+    final updated =
+        _userProfile.bookmarks.where((b) => b.id != id).toList();
+    _userProfile = _userProfile.copyWith(bookmarks: updated);
+    notifyListeners();
+    await _profileRepository.saveProfile(_userProfile);
+  }
+
+  Future<void> recordQuizResult(QuizHistoryEntry entry) async {
+    final updated = <QuizHistoryEntry>[entry, ..._userProfile.quizHistory];
+    _userProfile = _userProfile.copyWith(quizHistory: updated);
+    notifyListeners();
+    await _profileRepository.saveProfile(_userProfile);
+  }
+
+  Future<void> updateLearningProgress(LearningProgress progress) async {
+    _userProfile = _userProfile.copyWith(learningProgress: progress);
+    notifyListeners();
+    await _profileRepository.saveProfile(_userProfile);
   }
 
   Future<AuthUser> register({
@@ -69,7 +147,12 @@ class AppState extends ChangeNotifier {
       password: password,
     );
     _currentUser = user;
+    _userProfile = _userProfile.copyWith(
+      name: user.displayName,
+      email: user.email,
+    );
     notifyListeners();
+    await _profileRepository.saveProfile(_userProfile);
     return user;
   }
 
@@ -82,7 +165,12 @@ class AppState extends ChangeNotifier {
       password: password,
     );
     _currentUser = user;
+    _userProfile = _userProfile.copyWith(
+      name: user.displayName,
+      email: user.email,
+    );
     notifyListeners();
+    await _profileRepository.saveProfile(_userProfile);
     return user;
   }
 

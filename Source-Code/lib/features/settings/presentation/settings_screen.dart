@@ -10,6 +10,7 @@ import '../../../core/widgets/page_header.dart';
 import '../../../core/widgets/responsive_layout.dart';
 import '../../../core/widgets/section_card.dart';
 import '../../../core/widgets/status_chip.dart';
+import '../../profile/presentation/profile_avatar.dart';
 
 /// Application settings: account/logout, theme persistence, and diagnostics.
 class SettingsScreen extends StatelessWidget {
@@ -21,6 +22,7 @@ class SettingsScreen extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final layout = ResponsiveLayout.of(context);
     final user = appState.currentUser;
+    final profile = appState.userProfile;
 
     return SafeArea(
       child: Center(
@@ -74,16 +76,10 @@ class SettingsScreen extends StatelessWidget {
                       const SizedBox(height: 10),
                       ListTile(
                         contentPadding: EdgeInsets.zero,
-                        leading: Icon(
-                          user?.isGuest == true
-                              ? Icons.person_outline_rounded
-                              : Icons.account_circle_rounded,
-                        ),
-                        title: Text(user?.displayName ?? 'Not signed in'),
+                        leading: ProfileAvatar(profile: profile, radius: 22),
+                        title: Text(user?.displayName ?? profile.name),
                         subtitle: Text(
-                          user != null
-                              ? '${user.email} • ${appState.authProviderLabel}'
-                              : 'Sign in or create an account to sync preferences',
+                          '${user?.email ?? profile.email} • ${profile.preferredLanguage} • ${appState.authProviderLabel}',
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -91,10 +87,17 @@ class SettingsScreen extends StatelessWidget {
                         spacing: 10,
                         runSpacing: 10,
                         children: [
+                          LicensiaButton(
+                            key: const ValueKey('settings_open_profile_btn'),
+                            label: 'Open Profile',
+                            icon: Icons.manage_accounts_rounded,
+                            onPressed: () => context.push(AppRoutes.profile),
+                          ),
                           if (user == null || user.isGuest)
                             LicensiaButton(
                               label: 'Sign In / Register',
                               icon: Icons.login_rounded,
+                              variant: LicensiaButtonVariant.secondary,
                               onPressed: () => context.push(AppRoutes.login),
                             ),
                           if (user != null &&
