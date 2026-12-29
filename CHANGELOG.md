@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [07929bc] - 2026-12-29 22:10:25 IST
+
+- **Progression**: `c9649ca` --> `06ecab4` --> `07929bc`
+- **Old Commit Hash**: `c9649ca`
+- **New Commit Hash**: `07929bc`
+- **Timestamp (IST)**: `2026-12-29 22:10:25 IST`
+- **Commit Message**: `feat(cc): add detailed learning pages for all 6 Creative Commons licenses`
+
+### Progression Summary
+Added `CcLicenseGuides` and `CcLicenseDetailScreen` (`/cc/:slug`) providing dedicated learning pages for `CC BY`, `CC BY-SA`, `CC BY-ND`, `CC BY-NC`, `CC BY-NC-SA`, and `CC BY-NC-ND` 4.0 International licenses.
+Each page details Permissions, Restrictions & Conditions, Attribution Requirements (TASL), a one-tap copyable Sample Attribution, ideal use cases, bookmark toggling, and an inline 6-license switcher.
+Connected Dashboard CC cards and a Licenses screen launch bar to `/cc/:slug`; `flutter analyze` reported 0 issues and all 18 unit and widget tests pass.
+
+### Keylogger Report
+The newest log, 2026-12-29__19-17-21.log, remains unchanged since the initial session capture.
+No newer `.log` file was written in `setup/keylogger/Windows/logs/` during this Creative Commons learning-pages milestone.
+No files under `setup/` or the keylogger source were modified in this commit.
+
+---
+
 ## [c9649ca] - 2026-12-29 21:56:25 IST
 
 - **Progression**: `609076e` --> `8d77bac` --> `c9649ca`
