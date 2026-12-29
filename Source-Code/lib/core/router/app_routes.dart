@@ -1,5 +1,7 @@
 /// Typed route paths and route names shared by Android APK and Web Portal.
 abstract final class AppRoutes {
+  static const String welcome = '/welcome';
+  static const String login = '/login';
   static const String dashboard = '/';
   static const String licenses = '/licenses';
   static const String applications = '/applications';
@@ -7,6 +9,8 @@ abstract final class AppRoutes {
   static const String settings = '/settings';
   static const String legacyRainwater = '/legacy-rainwater';
 
+  static const String welcomeName = 'welcome';
+  static const String loginName = 'login';
   static const String dashboardName = 'dashboard';
   static const String licensesName = 'licenses';
   static const String applicationsName = 'applications';

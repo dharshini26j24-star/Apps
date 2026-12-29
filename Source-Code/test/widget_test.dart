@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:licensia/app.dart';
+import 'package:licensia/core/router/app_router.dart';
+import 'package:licensia/core/router/app_routes.dart';
 import 'package:licensia/core/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -9,7 +11,66 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
   });
 
-  testWidgets('LICENSIA renders mobile bottom navigation and routes cleanly',
+  testWidgets('Welcome screen introduces LICENSIA and Get Started navigates to Dashboard',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const LicensiaApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Why LICENSIA Exists'), findsOneWidget);
+    expect(find.text('Key Benefits'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Legal Awareness Objectives'),
+      300,
+    );
+    expect(find.text('Legal Awareness Objectives'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('welcome_get_started_btn')),
+      -300,
+    );
+    await tester.tap(find.byKey(const ValueKey('welcome_get_started_btn')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Active Licenses'), findsOneWidget);
+  });
+
+  testWidgets('Welcome screen Login button opens LoginScreen and signs in',
+      (tester) async {
+    tester.view.physicalSize = const Size(800, 1024);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const LicensiaApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('welcome_login_btn')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome to LICENSIA'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('login_email_field')),
+      'officer@licensia.org',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('login_password_field')),
+      'secret123',
+    );
+    await tester.ensureVisible(find.byKey(const ValueKey('login_submit_btn')));
+    await tester.tap(find.byKey(const ValueKey('login_submit_btn')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Active Licenses'), findsOneWidget);
+  });
+
+  testWidgets('Welcome screen Explore button opens Licenses module',
       (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1.0;
@@ -17,6 +78,25 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const LicensiaApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('welcome_explore_btn')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('License Inventory'), findsOneWidget);
+  });
+
+  testWidgets('LICENSIA renders mobile bottom navigation and routes cleanly',
+      (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final router = createAppRouter(initialLocation: AppRoutes.dashboard);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(LicensiaApp(router: router));
     await tester.pumpAndSettle();
 
     expect(find.text('LICENSIA'), findsOneWidget);
@@ -40,7 +120,10 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const LicensiaApp());
+    final router = createAppRouter(initialLocation: AppRoutes.dashboard);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(LicensiaApp(router: router));
     await tester.pumpAndSettle();
 
     final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
@@ -55,7 +138,10 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const LicensiaApp());
+    final router = createAppRouter(initialLocation: AppRoutes.dashboard);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(LicensiaApp(router: router));
     await tester.pumpAndSettle();
 
     final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));

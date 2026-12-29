@@ -99,6 +99,19 @@ class SettingsScreen extends StatelessWidget {
                       const Divider(height: 12),
                       ListTile(
                         contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.info_outline_rounded),
+                        title: const Text('LICENSIA Introduction'),
+                        subtitle: Text(
+                          appState.isSignedIn
+                              ? 'Signed in as ${appState.userEmail}'
+                              : 'View purpose, benefits, and legal awareness objectives',
+                        ),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => context.go(AppRoutes.welcome),
+                      ),
+                      const Divider(height: 12),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
                         leading: const Icon(Icons.water_drop_outlined),
                         title: const Text('Legacy RainWater Module'),
                         subtitle: const Text(

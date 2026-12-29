@@ -12,10 +12,13 @@ class AppState extends ChangeNotifier {
 
   ThemeMode _themeMode = ThemeMode.system;
   String _workspaceName = 'Default Organization';
+  String? _userEmail;
   bool _initialized = false;
 
   ThemeMode get themeMode => _themeMode;
   String get workspaceName => _workspaceName;
+  String? get userEmail => _userEmail;
+  bool get isSignedIn => _userEmail != null && _userEmail!.isNotEmpty;
   bool get isInitialized => _initialized;
 
   Future<void> initialize() async {
@@ -23,6 +26,7 @@ class AppState extends ChangeNotifier {
     final savedTheme = await _storage.getThemeModeName();
     _themeMode = _parseThemeMode(savedTheme);
     _workspaceName = await _storage.getWorkspaceName();
+    _userEmail = await _storage.getUserEmail();
     _initialized = true;
     notifyListeners();
   }
@@ -40,6 +44,20 @@ class AppState extends ChangeNotifier {
     _workspaceName = trimmed;
     notifyListeners();
     await _storage.saveWorkspaceName(trimmed);
+  }
+
+  Future<void> signIn(String email) async {
+    final trimmed = email.trim();
+    if (trimmed.isEmpty) return;
+    _userEmail = trimmed;
+    notifyListeners();
+    await _storage.saveUserEmail(trimmed);
+  }
+
+  Future<void> signOut() async {
+    _userEmail = null;
+    notifyListeners();
+    await _storage.saveUserEmail(null);
   }
 
   static ThemeMode _parseThemeMode(String? raw) {

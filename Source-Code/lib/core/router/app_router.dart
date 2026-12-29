@@ -1,21 +1,33 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app.dart' show RainWaterApp;
 import '../../features/applications/presentation/applications_screen.dart';
+import '../../features/auth/presentation/login_screen.dart';
 import '../../features/compliance/presentation/compliance_screen.dart';
 import '../../features/dashboard/presentation/dashboard_screen.dart';
 import '../../features/licenses/presentation/licenses_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/welcome/presentation/welcome_screen.dart';
 import '../widgets/adaptive_shell.dart';
 import 'app_routes.dart';
 
 /// Builds the declarative [GoRouter] shared by LICENSIA Android APK and Web Portal.
-GoRouter createAppRouter({String initialLocation = AppRoutes.dashboard}) {
+GoRouter createAppRouter({String initialLocation = AppRoutes.welcome}) {
   return GoRouter(
     initialLocation: initialLocation,
     debugLogDiagnostics: false,
     routes: <RouteBase>[
+      GoRoute(
+        path: AppRoutes.welcome,
+        name: AppRoutes.welcomeName,
+        builder: (context, state) => const WelcomeScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.login,
+        name: AppRoutes.loginName,
+        builder: (context, state) => const LoginScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return AdaptiveShell(navigationShell: navigationShell);

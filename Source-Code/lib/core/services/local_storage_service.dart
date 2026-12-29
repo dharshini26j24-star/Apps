@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class LocalStorageService {
   static const String _themeModeKey = 'licensia_theme_mode';
   static const String _workspaceKey = 'licensia_workspace_profile';
+  static const String _userEmailKey = 'licensia_user_email';
 
   SharedPreferences? _prefs;
 
@@ -61,5 +62,27 @@ class LocalStorageService {
 
   Future<bool> saveWorkspaceName(String name) async {
     return writeJson(_workspaceKey, <String, dynamic>{'name': name.trim()});
+  }
+
+  Future<String?> getUserEmail() async {
+    try {
+      final prefs = await _ensurePrefs();
+      final email = prefs.getString(_userEmailKey);
+      return email != null && email.trim().isNotEmpty ? email.trim() : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<bool> saveUserEmail(String? email) async {
+    try {
+      final prefs = await _ensurePrefs();
+      if (email == null || email.trim().isEmpty) {
+        return await prefs.remove(_userEmailKey);
+      }
+      return await prefs.setString(_userEmailKey, email.trim());
+    } catch (_) {
+      return false;
+    }
   }
 }
