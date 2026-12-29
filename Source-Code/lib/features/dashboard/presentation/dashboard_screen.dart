@@ -12,6 +12,7 @@ import '../../../core/widgets/responsive_layout.dart';
 import '../../../core/widgets/section_card.dart';
 import '../../../core/widgets/stat_metric_card.dart';
 import '../../../core/widgets/status_chip.dart';
+import '../../creative_commons/data/cc_license_guides.dart';
 import '../../profile/data/user_profile.dart';
 import '../../profile/presentation/profile_avatar.dart';
 import '../data/dashboard_content.dart';
@@ -68,56 +69,6 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
         score: score,
         totalQuestions: quiz.questions.length,
         completedAt: dateStr,
-      ),
-    );
-  }
-
-  void _showCreativeCommonsDetail(CreativeCommonsLicense cc) {
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('${cc.code} — ${cc.title}'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(cc.summary),
-            const SizedBox(height: 14),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                StatusChip(
-                  label: cc.allowsCommercial
-                      ? 'Commercial OK'
-                      : 'Non-Commercial',
-                  tone: cc.allowsCommercial
-                      ? StatusTone.success
-                      : StatusTone.warning,
-                ),
-                StatusChip(
-                  label: cc.allowsDerivatives
-                      ? 'Derivatives OK'
-                      : 'No Derivatives',
-                  tone: cc.allowsDerivatives
-                      ? StatusTone.info
-                      : StatusTone.danger,
-                ),
-                if (cc.requiresShareAlike)
-                  const StatusChip(
-                    label: 'ShareAlike Required',
-                    tone: StatusTone.info,
-                  ),
-              ],
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Close'),
-          ),
-        ],
       ),
     );
   }
@@ -527,7 +478,9 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
                         for (final cc
                             in DashboardContent.creativeCommonsLicenses)
                           SectionCard(
-                            onTap: () => _showCreativeCommonsDetail(cc),
+                            onTap: () => context.push(
+                              '/cc/${CcLicenseGuides.slugForCode(cc.code)}',
+                            ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [

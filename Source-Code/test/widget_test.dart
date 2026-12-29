@@ -4,6 +4,7 @@ import 'package:licensia/core/router/app_router.dart';
 import 'package:licensia/core/router/app_routes.dart';
 import 'package:licensia/core/theme/app_theme.dart';
 import 'package:licensia/features/auth/data/auth_validators.dart';
+import 'package:licensia/features/creative_commons/data/cc_license_guides.dart';
 import 'package:licensia/features/profile/data/user_profile.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,6 +12,66 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
+
+  test('CcLicenseGuides provides all 6 Creative Commons 4.0 learning pages', () {
+    expect(CcLicenseGuides.all.length, 6);
+    final codes = CcLicenseGuides.all.map((g) => g.code).toList();
+    expect(
+      codes,
+      containsAll(<String>[
+        'CC BY',
+        'CC BY-SA',
+        'CC BY-ND',
+        'CC BY-NC',
+        'CC BY-NC-SA',
+        'CC BY-NC-ND',
+      ]),
+    );
+    for (final guide in CcLicenseGuides.all) {
+      expect(guide.permissions, isNotEmpty);
+      expect(guide.restrictions, isNotEmpty);
+      expect(guide.attributionRequirements, isNotEmpty);
+      expect(guide.sampleAttribution, isNotEmpty);
+    }
+  });
+
+  testWidgets(
+      'CcLicenseDetailScreen renders permissions, restrictions, attribution and switches licenses',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final router = createAppRouter(initialLocation: '/cc/cc-by');
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(LicensiaApp(router: router));
+    await tester.pumpAndSettle();
+
+    expect(find.text('CC BY — Attribution'), findsOneWidget);
+    expect(find.text('Permissions (What You Can Do)'), findsOneWidget);
+    expect(find.text('Restrictions & Conditions'), findsOneWidget);
+    expect(find.text('Attribution Requirements (TASL)'), findsOneWidget);
+
+    final listScrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('cc_switcher_cc-by-nc-nd')),
+      300,
+      scrollable: listScrollable,
+    );
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('cc_switcher_cc-by-nc-nd')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('cc_switcher_cc-by-nc-nd')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('CC BY-NC-ND — Attribution-NonCommercial-NoDerivatives'),
+      findsOneWidget,
+    );
   });
 
   testWidgets(

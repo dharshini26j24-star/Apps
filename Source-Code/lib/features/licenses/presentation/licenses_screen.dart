@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/state/app_state.dart';
@@ -8,6 +9,7 @@ import '../../../core/widgets/page_header.dart';
 import '../../../core/widgets/responsive_layout.dart';
 import '../../../core/widgets/section_card.dart';
 import '../../../core/widgets/status_chip.dart';
+import '../../creative_commons/data/cc_license_guides.dart';
 import '../../profile/data/user_profile.dart';
 import '../data/legal_concepts_data.dart';
 import 'concept_illustration.dart';
@@ -203,6 +205,31 @@ class _LicensesScreenState extends State<LicensesScreen> {
                             tone: StatusTone.success,
                             icon: Icons.lock_open_rounded,
                           ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        'Creative Commons 4.0 Detailed Learning Pages',
+                        style: textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final guide in CcLicenseGuides.all)
+                            ActionChip(
+                              key: ValueKey('open_cc_page_${guide.slug}'),
+                              avatar: const Icon(
+                                Icons.menu_book_rounded,
+                                size: 16,
+                              ),
+                              label: Text(guide.code),
+                              onPressed: () =>
+                                  context.push('/cc/${guide.slug}'),
+                            ),
                         ],
                       ),
                     ],
