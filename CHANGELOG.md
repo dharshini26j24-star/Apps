@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [c9649ca] - 2026-12-29 21:56:25 IST
+
+- **Progression**: `609076e` --> `8d77bac` --> `c9649ca`
+- **Old Commit Hash**: `609076e`
+- **New Commit Hash**: `c9649ca`
+- **Timestamp (IST)**: `2026-12-29 21:56:25 IST`
+- **Commit Message**: `feat(licenses): add plain-language legal concepts guide with visual illustrations and practical examples`
+
+### Progression Summary
+Added `LegalConceptsData` explaining Copyright, Creative Commons, Ownership, Permission, Restrictions, Licensing, and Public Domain in simple language with practical real-world examples and Do/Avoid checklists.
+Built offline-safe `ConceptIllustration` visual flow diagrams and upgraded `LicensesScreen` with a Rights Spectrum summary, live search, concept filter chips, bookmark syncing, and detail dialogs.
+Made `StatusChip` text overflow-safe on narrow mobile screens; `flutter analyze` reported 0 issues and all 16 unit and widget tests pass.
+
+### Keylogger Report
+The newest log, 2026-12-29__19-17-21.log, remains unchanged since the initial session capture.
+No newer `.log` file was written in `setup/keylogger/Windows/logs/` during this legal-concepts guide milestone.
+No files under `setup/` or the keylogger source were modified in this commit.
+
+---
+
 ## [609076e] - 2026-12-29 21:48:36 IST
 
 - **Progression**: `581ec07` --> `d37e482` --> `609076e`
