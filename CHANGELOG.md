@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [9b6fd1a] - 2026-12-29 22:18:17 IST
+
+- **Progression**: `07929bc` --> `9445369` --> `9b6fd1a`
+- **Old Commit Hash**: `07929bc`
+- **New Commit Hash**: `9b6fd1a`
+- **Timestamp (IST)**: `2026-12-29 22:18:17 IST`
+- **Commit Message**: `feat(cc): add interactive 6-license comparison table with requirement filters`
+
+### Progression Summary
+Extended `CcLicenseGuide` with structured comparison attributes (`allowsCommercial`, `allowsAdaptations`, `requiresShareAlike`, `redistributionRule`, `sharingConditions`) across all six Creative Commons 4.0 licenses.
+Built `CcComparisonScreen` (`/cc-compare`) featuring interactive requirement filter chips, side-by-side license selection, a responsive Material 3 `DataTable`, and a live Top Match recommendation card.
+Linked `/cc-compare` from Dashboard, Licenses, and CC Detail pages; `flutter analyze` reported 0 issues and all 19 unit and widget tests pass.
+
+### Keylogger Report
+The newest log, 2026-12-29__19-17-21.log, remains unchanged since the initial session capture.
+No newer `.log` file was written in `setup/keylogger/Windows/logs/` during this comparison-table milestone.
+No files under `setup/` or the keylogger source were modified in this commit.
+
+---
+
 ## [07929bc] - 2026-12-29 22:10:25 IST
 
 - **Progression**: `c9649ca` --> `06ecab4` --> `07929bc`
