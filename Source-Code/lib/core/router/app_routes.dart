@@ -2,6 +2,9 @@
 abstract final class AppRoutes {
   static const String welcome = '/welcome';
   static const String login = '/login';
+  static const String register = '/register';
+  static const String forgotPassword = '/forgot-password';
+  static const String verifyEmail = '/verify-email';
   static const String dashboard = '/';
   static const String licenses = '/licenses';
   static const String applications = '/applications';
@@ -11,6 +14,9 @@ abstract final class AppRoutes {
 
   static const String welcomeName = 'welcome';
   static const String loginName = 'login';
+  static const String registerName = 'register';
+  static const String forgotPasswordName = 'forgot-password';
+  static const String verifyEmailName = 'verify-email';
   static const String dashboardName = 'dashboard';
   static const String licensesName = 'licenses';
   static const String applicationsName = 'applications';

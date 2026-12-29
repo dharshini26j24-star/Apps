@@ -8,8 +8,12 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/animated_fade_slide.dart';
 import '../../../core/widgets/licensia_button.dart';
 import '../../../core/widgets/section_card.dart';
+import '../../../core/widgets/status_chip.dart';
+import '../data/auth_service.dart';
+import '../data/auth_validators.dart';
 
-/// Responsive white-and-blue Login screen wired from the Welcome screen.
+/// Responsive white-and-blue Login screen supporting Firebase Auth,
+/// forgot password, registration navigation, and guest access.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -23,6 +27,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
   bool _isSubmitting = false;
+  String? _errorMessage;
 
   @override
   void dispose() {
@@ -33,9 +38,39 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _handleLogin() async {
     if (!_formKey.currentState!.validate()) return;
-    setState(() => _isSubmitting = true);
+    setState(() {
+      _isSubmitting = true;
+      _errorMessage = null;
+    });
     final appState = AppStateScope.of(context);
-    await appState.signIn(_emailController.text);
+    try {
+      final user = await appState.signIn(
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
+      if (!mounted) return;
+      if (!user.emailVerified && !user.isGuest) {
+        context.go(AppRoutes.verifyEmail);
+      } else {
+        context.go(AppRoutes.dashboard);
+      }
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      setState(() => _errorMessage = e.message);
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+      }
+    }
+  }
+
+  Future<void> _handleGuestAccess() async {
+    setState(() {
+      _isSubmitting = true;
+      _errorMessage = null;
+    });
+    final appState = AppStateScope.of(context);
+    await appState.continueAsGuest();
     if (!mounted) return;
     setState(() => _isSubmitting = false);
     context.go(AppRoutes.dashboard);
@@ -45,6 +80,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
+    final appState = AppStateScope.of(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -66,7 +102,7 @@ class _LoginScreenState extends State<LoginScreen> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
+              constraints: const BoxConstraints(maxWidth: 460),
               child: AnimatedFadeSlide(
                 child: SectionCard(
                   padding: const EdgeInsets.all(26),
@@ -101,7 +137,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ),
                                   ),
                                   Text(
-                                    'Access your licenses and compliance portal',
+                                    'Sign in to manage licenses & compliance',
                                     style: textTheme.bodySmall?.copyWith(
                                       color: colors.onSurfaceVariant,
                                     ),
@@ -111,7 +147,38 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 14),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: StatusChip(
+                            label: appState.authProviderLabel,
+                            tone: StatusTone.info,
+                            icon: Icons.security_rounded,
+                          ),
+                        ),
+                        if (_errorMessage != null) ...[
+                          const SizedBox(height: 14),
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color:
+                                  LicensiaTheme.danger.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: LicensiaTheme.danger
+                                    .withValues(alpha: 0.35),
+                              ),
+                            ),
+                            child: Text(
+                              _errorMessage!,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: LicensiaTheme.danger,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 20),
                         TextFormField(
                           key: const ValueKey('login_email_field'),
                           controller: _emailController,
@@ -121,13 +188,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             hintText: 'you@organization.com',
                             prefixIcon: Icon(Icons.email_outlined),
                           ),
-                          validator: (value) {
-                            final text = value?.trim() ?? '';
-                            if (text.isEmpty || !text.contains('@')) {
-                              return 'Enter a valid email address';
-                            }
-                            return null;
-                          },
+                          validator: AuthValidators.validateEmail,
                         ),
                         const SizedBox(height: 14),
                         TextFormField(
@@ -148,14 +209,18 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ),
                           ),
-                          validator: (value) {
-                            if ((value ?? '').length < 6) {
-                              return 'Password must be at least 6 characters';
-                            }
-                            return null;
-                          },
+                          validator: AuthValidators.validateLoginPassword,
                         ),
-                        const SizedBox(height: 22),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            key: const ValueKey('login_forgot_password_btn'),
+                            onPressed: () =>
+                                context.push(AppRoutes.forgotPassword),
+                            child: const Text('Forgot password?'),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
                         LicensiaButton(
                           key: const ValueKey('login_submit_btn'),
                           label: 'Sign In',
@@ -164,9 +229,28 @@ class _LoginScreenState extends State<LoginScreen> {
                           onPressed: _handleLogin,
                         ),
                         const SizedBox(height: 10),
-                        TextButton(
-                          onPressed: () => context.go(AppRoutes.licenses),
-                          child: const Text('Explore without signing in'),
+                        LicensiaButton(
+                          key: const ValueKey('login_guest_btn'),
+                          label: 'Continue as Guest',
+                          icon: Icons.person_outline_rounded,
+                          variant: LicensiaButtonVariant.outline,
+                          onPressed: _isSubmitting ? null : _handleGuestAccess,
+                        ),
+                        const SizedBox(height: 16),
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              'New to LICENSIA?',
+                              style: textTheme.bodyMedium,
+                            ),
+                            TextButton(
+                              key: const ValueKey('login_register_btn'),
+                              onPressed: () => context.push(AppRoutes.register),
+                              child: const Text('Create Account'),
+                            ),
+                          ],
                         ),
                       ],
                     ),

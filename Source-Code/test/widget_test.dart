@@ -3,6 +3,7 @@ import 'package:licensia/app.dart';
 import 'package:licensia/core/router/app_router.dart';
 import 'package:licensia/core/router/app_routes.dart';
 import 'package:licensia/core/theme/app_theme.dart';
+import 'package:licensia/features/auth/data/auth_validators.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -11,7 +12,119 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
   });
 
-  testWidgets('Welcome screen introduces LICENSIA and Get Started navigates to Dashboard',
+  test('AuthValidators enforces strong password and email rules', () {
+    expect(AuthValidators.validateEmail('invalid'), isNotNull);
+    expect(AuthValidators.validateEmail('officer@licensia.org'), isNull);
+
+    expect(AuthValidators.validatePassword('short'), isNotNull);
+    expect(AuthValidators.validatePassword('alllowercase1!'), isNotNull);
+    expect(AuthValidators.validatePassword('NoSpecialChar1'), isNotNull);
+    expect(AuthValidators.validatePassword('StrongPass1@'), isNull);
+
+    expect(
+      AuthValidators.validateConfirmPassword('Mismatch1@', 'StrongPass1@'),
+      isNotNull,
+    );
+    expect(
+      AuthValidators.validateConfirmPassword('StrongPass1@', 'StrongPass1@'),
+      isNull,
+    );
+  });
+
+  testWidgets('Registration -> Email Verification -> Dashboard flow works',
+      (tester) async {
+    tester.view.physicalSize = const Size(800, 1100);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final router = createAppRouter(initialLocation: AppRoutes.register);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(LicensiaApp(router: router));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const ValueKey('register_name_field')),
+      'Aarav Sharma',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('register_email_field')),
+      'aarav@licensia.org',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('register_password_field')),
+      'Licensia@2026',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('register_confirm_field')),
+      'Licensia@2026',
+    );
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('register_submit_btn')),
+    );
+    await tester.tap(find.byKey(const ValueKey('register_submit_btn')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Verify your email address'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('verify_refresh_btn')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Active Licenses'), findsOneWidget);
+  });
+
+  testWidgets('Forgot password sends reset confirmation', (tester) async {
+    tester.view.physicalSize = const Size(800, 1024);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final router = createAppRouter(initialLocation: AppRoutes.forgotPassword);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(LicensiaApp(router: router));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const ValueKey('forgot_email_field')),
+      'officer@licensia.org',
+    );
+    await tester.tap(find.byKey(const ValueKey('forgot_submit_btn')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Reset Link Sent'), findsOneWidget);
+  });
+
+  testWidgets('Guest access and Logout flow work end-to-end', (tester) async {
+    tester.view.physicalSize = const Size(800, 1024);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final router = createAppRouter(initialLocation: AppRoutes.login);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(LicensiaApp(router: router));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byKey(const ValueKey('login_guest_btn')));
+    await tester.tap(find.byKey(const ValueKey('login_guest_btn')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Active Licenses'), findsOneWidget);
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Guest Access'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('settings_logout_btn')));
+    await tester.pumpAndSettle();
+    expect(find.text('Why LICENSIA Exists'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Welcome screen introduces LICENSIA and Get Started navigates to Dashboard',
       (tester) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1.0;

@@ -1,24 +1,36 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/auth/data/auth_service.dart';
+import '../../features/auth/data/auth_user.dart';
 import '../services/local_storage_service.dart';
 
 /// Root application state for LICENSIA.
-/// Manages theme preference, workspace context, and initialization lifecycle.
+/// Manages theme preference, workspace context, and Firebase/offline auth session.
 class AppState extends ChangeNotifier {
-  AppState({LocalStorageService? storage})
-      : _storage = storage ?? LocalStorageService();
+  AppState({
+    LocalStorageService? storage,
+    AuthService? authService,
+  })  : _storage = storage ?? LocalStorageService(),
+        _authService = authService ?? AuthService(storage: storage);
 
   final LocalStorageService _storage;
+  final AuthService _authService;
 
   ThemeMode _themeMode = ThemeMode.system;
   String _workspaceName = 'Default Organization';
-  String? _userEmail;
+  AuthUser? _currentUser;
   bool _initialized = false;
 
   ThemeMode get themeMode => _themeMode;
   String get workspaceName => _workspaceName;
-  String? get userEmail => _userEmail;
-  bool get isSignedIn => _userEmail != null && _userEmail!.isNotEmpty;
+  AuthUser? get currentUser => _currentUser;
+  String? get userEmail => _currentUser?.email;
+  bool get isSignedIn => _currentUser != null && !_currentUser!.isGuest;
+  bool get isGuest => _currentUser?.isGuest ?? false;
+  bool get isEmailVerified => _currentUser?.emailVerified ?? false;
+  bool get isUsingFirebase => _authService.isUsingFirebase;
+  String get authProviderLabel =>
+      isUsingFirebase ? 'Firebase Auth' : 'Firebase Ready (Offline Mode)';
   bool get isInitialized => _initialized;
 
   Future<void> initialize() async {
@@ -26,7 +38,7 @@ class AppState extends ChangeNotifier {
     final savedTheme = await _storage.getThemeModeName();
     _themeMode = _parseThemeMode(savedTheme);
     _workspaceName = await _storage.getWorkspaceName();
-    _userEmail = await _storage.getUserEmail();
+    _currentUser = await _authService.loadCurrentUser();
     _initialized = true;
     notifyListeners();
   }
@@ -46,18 +58,60 @@ class AppState extends ChangeNotifier {
     await _storage.saveWorkspaceName(trimmed);
   }
 
-  Future<void> signIn(String email) async {
-    final trimmed = email.trim();
-    if (trimmed.isEmpty) return;
-    _userEmail = trimmed;
+  Future<AuthUser> register({
+    required String displayName,
+    required String email,
+    required String password,
+  }) async {
+    final user = await _authService.register(
+      displayName: displayName,
+      email: email,
+      password: password,
+    );
+    _currentUser = user;
     notifyListeners();
-    await _storage.saveUserEmail(trimmed);
+    return user;
+  }
+
+  Future<AuthUser> signIn({
+    required String email,
+    required String password,
+  }) async {
+    final user = await _authService.signIn(
+      email: email,
+      password: password,
+    );
+    _currentUser = user;
+    notifyListeners();
+    return user;
+  }
+
+  Future<AuthUser> continueAsGuest() async {
+    final guest = await _authService.continueAsGuest();
+    _currentUser = guest;
+    notifyListeners();
+    return guest;
+  }
+
+  Future<void> sendPasswordResetEmail(String email) async {
+    await _authService.sendPasswordResetEmail(email);
+  }
+
+  Future<void> sendEmailVerification() async {
+    await _authService.sendEmailVerification();
+  }
+
+  Future<bool> refreshVerificationStatus() async {
+    final updated = await _authService.reloadVerificationStatus();
+    _currentUser = updated;
+    notifyListeners();
+    return updated?.emailVerified ?? false;
   }
 
   Future<void> signOut() async {
-    _userEmail = null;
+    await _authService.signOut();
+    _currentUser = null;
     notifyListeners();
-    await _storage.saveUserEmail(null);
   }
 
   static ThemeMode _parseThemeMode(String? raw) {

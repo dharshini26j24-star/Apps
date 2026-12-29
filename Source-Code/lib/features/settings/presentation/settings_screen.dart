@@ -5,11 +5,13 @@ import '../../../core/config/app_config.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/state/app_state.dart';
 import '../../../core/widgets/animated_fade_slide.dart';
+import '../../../core/widgets/licensia_button.dart';
 import '../../../core/widgets/page_header.dart';
 import '../../../core/widgets/responsive_layout.dart';
 import '../../../core/widgets/section_card.dart';
+import '../../../core/widgets/status_chip.dart';
 
-/// Application settings: theme persistence, platform diagnostics, and preserved tools.
+/// Application settings: account/logout, theme persistence, and diagnostics.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -18,6 +20,7 @@ class SettingsScreen extends StatelessWidget {
     final appState = AppStateScope.of(context);
     final textTheme = Theme.of(context).textTheme;
     final layout = ResponsiveLayout.of(context);
+    final user = appState.currentUser;
 
     return SafeArea(
       child: Center(
@@ -30,12 +33,102 @@ class SettingsScreen extends StatelessWidget {
                 child: PageHeader(
                   title: 'Settings',
                   subtitle:
-                      'Configure display theme, workspace preferences, and runtime diagnostics.',
+                      'Manage your account session, display theme, and runtime diagnostics.',
                 ),
               ),
               const SizedBox(height: 18),
               AnimatedFadeSlide(
-                duration: const Duration(milliseconds: 460),
+                duration: const Duration(milliseconds: 420),
+                child: SectionCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Account & Session',
+                              style: textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          StatusChip(
+                            label: user == null
+                                ? 'Signed Out'
+                                : user.isGuest
+                                    ? 'Guest Access'
+                                    : user.emailVerified
+                                        ? 'Verified'
+                                        : 'Unverified',
+                            tone: user == null
+                                ? StatusTone.info
+                                : user.isGuest
+                                    ? StatusTone.warning
+                                    : user.emailVerified
+                                        ? StatusTone.success
+                                        : StatusTone.warning,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(
+                          user?.isGuest == true
+                              ? Icons.person_outline_rounded
+                              : Icons.account_circle_rounded,
+                        ),
+                        title: Text(user?.displayName ?? 'Not signed in'),
+                        subtitle: Text(
+                          user != null
+                              ? '${user.email} • ${appState.authProviderLabel}'
+                              : 'Sign in or create an account to sync preferences',
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        children: [
+                          if (user == null || user.isGuest)
+                            LicensiaButton(
+                              label: 'Sign In / Register',
+                              icon: Icons.login_rounded,
+                              onPressed: () => context.push(AppRoutes.login),
+                            ),
+                          if (user != null &&
+                              !user.isGuest &&
+                              !user.emailVerified)
+                            LicensiaButton(
+                              label: 'Verify Email',
+                              icon: Icons.mark_email_unread_outlined,
+                              variant: LicensiaButtonVariant.secondary,
+                              onPressed: () =>
+                                  context.push(AppRoutes.verifyEmail),
+                            ),
+                          if (user != null)
+                            LicensiaButton(
+                              key: const ValueKey('settings_logout_btn'),
+                              label: 'Logout',
+                              icon: Icons.logout_rounded,
+                              variant: LicensiaButtonVariant.outline,
+                              onPressed: () async {
+                                await appState.signOut();
+                                if (context.mounted) {
+                                  context.go(AppRoutes.welcome);
+                                }
+                              },
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              AnimatedFadeSlide(
+                duration: const Duration(milliseconds: 480),
                 child: SectionCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -101,10 +194,8 @@ class SettingsScreen extends StatelessWidget {
                         contentPadding: EdgeInsets.zero,
                         leading: const Icon(Icons.info_outline_rounded),
                         title: const Text('LICENSIA Introduction'),
-                        subtitle: Text(
-                          appState.isSignedIn
-                              ? 'Signed in as ${appState.userEmail}'
-                              : 'View purpose, benefits, and legal awareness objectives',
+                        subtitle: const Text(
+                          'View purpose, benefits, and legal awareness objectives',
                         ),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: () => context.go(AppRoutes.welcome),
