@@ -230,6 +230,15 @@ class _LicensesScreenState extends State<LicensesScreen> {
                               onPressed: () =>
                                   context.push('/cc/${guide.slug}'),
                             ),
+                          ActionChip(
+                            key: const ValueKey('licenses_cc_compare_chip'),
+                            avatar: const Icon(
+                              Icons.compare_arrows_rounded,
+                              size: 16,
+                            ),
+                            label: const Text('Compare All 6'),
+                            onPressed: () => context.push('/cc-compare'),
+                          ),
                         ],
                       ),
                     ],

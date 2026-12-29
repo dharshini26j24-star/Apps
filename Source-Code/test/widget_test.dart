@@ -14,6 +14,47 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
   });
 
+  testWidgets(
+      'CcComparisonScreen displays all 6 licenses and filters interactively',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final router = createAppRouter(initialLocation: AppRoutes.ccCompare);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(LicensiaApp(router: router));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Creative Commons Comparison Table'), findsOneWidget);
+    expect(find.text('6 of 6 shown'), findsOneWidget);
+    expect(find.text('Commercial Use'), findsOneWidget);
+    expect(find.text('Adaptations'), findsOneWidget);
+    expect(find.text('Redistribution'), findsOneWidget);
+    expect(find.text('Sharing Conditions'), findsOneWidget);
+
+    // Filter to Commercial + Adaptations + No ShareAlike -> only CC BY matches
+    await tester.tap(find.byKey(const ValueKey('filter_commercial')));
+    await tester.pumpAndSettle();
+    expect(find.text('3 of 6 shown'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('filter_adaptations')));
+    await tester.pumpAndSettle();
+    expect(find.text('2 of 6 shown'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('filter_no_sharealike')));
+    await tester.pumpAndSettle();
+    expect(find.text('1 of 6 shown'), findsOneWidget);
+    expect(find.text('Top Match: CC BY'), findsOneWidget);
+
+    // Reset filters restores all 6 licenses
+    await tester.tap(find.byKey(const ValueKey('cc_compare_reset_btn')));
+    await tester.pumpAndSettle();
+    expect(find.text('6 of 6 shown'), findsOneWidget);
+  });
+
   test('CcLicenseGuides provides all 6 Creative Commons 4.0 learning pages', () {
     expect(CcLicenseGuides.all.length, 6);
     final codes = CcLicenseGuides.all.map((g) => g.code).toList();

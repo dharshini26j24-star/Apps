@@ -458,11 +458,26 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Creative Commons Information',
-                      style: textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 12,
+                      runSpacing: 8,
+                      children: [
+                        Text(
+                          'Creative Commons Information',
+                          style: textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        LicensiaButton(
+                          key: const ValueKey('dashboard_cc_compare_btn'),
+                          label: 'Compare All 6',
+                          icon: Icons.compare_arrows_rounded,
+                          variant: LicensiaButtonVariant.secondary,
+                          onPressed: () => context.push(AppRoutes.ccCompare),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 4),
                     Text(

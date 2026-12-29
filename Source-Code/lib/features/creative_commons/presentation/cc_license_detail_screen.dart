@@ -390,11 +390,24 @@ class _CcLicenseDetailScreenState extends State<CcLicenseDetailScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'Explore All 6 Creative Commons Licenses',
-                          style: textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'Explore All 6 Creative Commons Licenses',
+                                style: textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                            TextButton.icon(
+                              onPressed: () =>
+                                  context.push(AppRoutes.ccCompare),
+                              icon: const Icon(Icons.compare_arrows_rounded,
+                                  size: 18),
+                              label: const Text('Compare Table'),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 12),
                         Wrap(

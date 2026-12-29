@@ -1,4 +1,5 @@
-/// Comprehensive learning guide for an official Creative Commons 4.0 license.
+/// Comprehensive learning guide and comparison metadata for an official
+/// Creative Commons 4.0 license.
 class CcLicenseGuide {
   const CcLicenseGuide({
     required this.slug,
@@ -7,6 +8,11 @@ class CcLicenseGuide {
     required this.fullName,
     required this.freedomLevel,
     required this.badges,
+    required this.allowsCommercial,
+    required this.allowsAdaptations,
+    required this.requiresShareAlike,
+    required this.redistributionRule,
+    required this.sharingConditions,
     required this.shortSummary,
     required this.permissions,
     required this.restrictions,
@@ -22,6 +28,11 @@ class CcLicenseGuide {
   final String fullName;
   final String freedomLevel;
   final List<String> badges;
+  final bool allowsCommercial;
+  final bool allowsAdaptations;
+  final bool requiresShareAlike;
+  final String redistributionRule;
+  final String sharingConditions;
   final String shortSummary;
   final List<String> permissions;
   final List<String> restrictions;
@@ -31,7 +42,7 @@ class CcLicenseGuide {
   final String legalUrl;
 }
 
-/// Official learning pages for all 6 Creative Commons 4.0 licenses.
+/// Official learning pages and comparison matrix for all 6 Creative Commons 4.0 licenses.
 abstract final class CcLicenseGuides {
   static const List<CcLicenseGuide> all = <CcLicenseGuide>[
     CcLicenseGuide(
@@ -41,6 +52,11 @@ abstract final class CcLicenseGuides {
       fullName: 'Attribution',
       freedomLevel: 'Most Open',
       badges: <String>['BY'],
+      allowsCommercial: true,
+      allowsAdaptations: true,
+      requiresShareAlike: false,
+      redistributionRule: 'Any medium, commercial or non-commercial',
+      sharingConditions: 'Attribution (BY) only',
       shortSummary:
           'Allows others to copy, distribute, remix, adapt, and build upon your work in any medium or format—even commercially—as long as they credit you.',
       permissions: <String>[
@@ -74,6 +90,11 @@ abstract final class CcLicenseGuides {
       fullName: 'Attribution-ShareAlike',
       freedomLevel: 'Open Copyleft',
       badges: <String>['BY', 'SA'],
+      allowsCommercial: true,
+      allowsAdaptations: true,
+      requiresShareAlike: true,
+      redistributionRule: 'Any medium, derivatives under same license',
+      sharingConditions: 'Attribution (BY) + ShareAlike (SA)',
       shortSummary:
           'Permits commercial use and adaptations, provided you give proper credit and license any derivative works under the exact same CC BY-SA terms.',
       permissions: <String>[
@@ -105,6 +126,11 @@ abstract final class CcLicenseGuides {
       fullName: 'Attribution-NoDerivatives',
       freedomLevel: 'Share Unmodified',
       badges: <String>['BY', 'ND'],
+      allowsCommercial: true,
+      allowsAdaptations: false,
+      requiresShareAlike: false,
+      redistributionRule: 'Allowed (commercial OK) if unmodified',
+      sharingConditions: 'Attribution (BY) + Unmodified Only (ND)',
       shortSummary:
           'Allows redistribution—both commercial and non-commercial—only if the work is passed along unchanged and in whole, with credit to the creator.',
       permissions: <String>[
@@ -135,6 +161,11 @@ abstract final class CcLicenseGuides {
       fullName: 'Attribution-NonCommercial',
       freedomLevel: 'Non-Commercial Open',
       badges: <String>['BY', 'NC'],
+      allowsCommercial: false,
+      allowsAdaptations: true,
+      requiresShareAlike: false,
+      redistributionRule: 'Non-commercial sharing & remixes allowed',
+      sharingConditions: 'Attribution (BY) + Non-Commercial (NC)',
       shortSummary:
           'Lets others remix, adapt, and build upon your work non-commercially, with required credit, while reserving commercial rights for the creator.',
       permissions: <String>[
@@ -165,6 +196,11 @@ abstract final class CcLicenseGuides {
       fullName: 'Attribution-NonCommercial-ShareAlike',
       freedomLevel: 'Non-Commercial Copyleft',
       badges: <String>['BY', 'NC', 'SA'],
+      allowsCommercial: false,
+      allowsAdaptations: true,
+      requiresShareAlike: true,
+      redistributionRule: 'Non-commercial; derivatives must match terms',
+      sharingConditions: 'Attribution (BY) + Non-Commercial (NC) + ShareAlike (SA)',
       shortSummary:
           'Allows non-commercial sharing and adaptations with credit, and requires all new creations based on the work to carry the same CC BY-NC-SA license.',
       permissions: <String>[
@@ -196,6 +232,11 @@ abstract final class CcLicenseGuides {
       fullName: 'Attribution-NonCommercial-NoDerivatives',
       freedomLevel: 'Most Restrictive',
       badges: <String>['BY', 'NC', 'ND'],
+      allowsCommercial: false,
+      allowsAdaptations: false,
+      requiresShareAlike: false,
+      redistributionRule: 'Non-commercial, unmodified sharing only',
+      sharingConditions: 'Attribution (BY) + Non-Commercial (NC) + NoDerivatives (ND)',
       shortSummary:
           'The most restrictive Creative Commons license: others may only download and share your work unchanged for non-commercial purposes with credit.',
       permissions: <String>[

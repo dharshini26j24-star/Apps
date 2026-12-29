@@ -8,6 +8,7 @@ import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/verify_email_screen.dart';
 import '../../features/compliance/presentation/compliance_screen.dart';
+import '../../features/creative_commons/presentation/cc_comparison_screen.dart';
 import '../../features/creative_commons/presentation/cc_license_detail_screen.dart';
 import '../../features/dashboard/presentation/dashboard_screen.dart';
 import '../../features/licenses/presentation/licenses_screen.dart';
@@ -52,6 +53,11 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.welcome}) {
         path: AppRoutes.profile,
         name: AppRoutes.profileName,
         builder: (context, state) => const ProfileScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.ccCompare,
+        name: AppRoutes.ccCompareName,
+        builder: (context, state) => const CcComparisonScreen(),
       ),
       GoRoute(
         path: AppRoutes.ccDetail,
