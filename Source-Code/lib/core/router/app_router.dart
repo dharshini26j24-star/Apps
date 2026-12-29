@@ -1,0 +1,102 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../app.dart' show RainWaterApp;
+import '../../features/applications/presentation/applications_screen.dart';
+import '../../features/compliance/presentation/compliance_screen.dart';
+import '../../features/dashboard/presentation/dashboard_screen.dart';
+import '../../features/licenses/presentation/licenses_screen.dart';
+import '../../features/settings/presentation/settings_screen.dart';
+import '../widgets/adaptive_shell.dart';
+import 'app_routes.dart';
+
+/// Builds the declarative [GoRouter] shared by LICENSIA Android APK and Web Portal.
+GoRouter createAppRouter({String initialLocation = AppRoutes.dashboard}) {
+  return GoRouter(
+    initialLocation: initialLocation,
+    debugLogDiagnostics: false,
+    routes: <RouteBase>[
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return AdaptiveShell(navigationShell: navigationShell);
+        },
+        branches: <StatefulShellBranch>[
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutes.dashboard,
+                name: AppRoutes.dashboardName,
+                builder: (context, state) => const LicensiaDashboardScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutes.licenses,
+                name: AppRoutes.licensesName,
+                builder: (context, state) => const LicensesScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutes.applications,
+                name: AppRoutes.applicationsName,
+                builder: (context, state) => const ApplicationsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutes.compliance,
+                name: AppRoutes.complianceName,
+                builder: (context, state) => const ComplianceScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutes.settings,
+                name: AppRoutes.settingsName,
+                builder: (context, state) => const SettingsScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
+      GoRoute(
+        path: AppRoutes.legacyRainwater,
+        name: AppRoutes.legacyRainwaterName,
+        builder: (context, state) => const RainWaterApp(),
+      ),
+    ],
+    errorBuilder: (context, state) => Scaffold(
+      appBar: AppBar(title: const Text('Page Not Found')),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.error_outline, size: 48),
+              const SizedBox(height: 12),
+              Text(
+                'Route "${state.uri}" was not found.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: () => context.go(AppRoutes.dashboard),
+                child: const Text('Back to Dashboard'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}

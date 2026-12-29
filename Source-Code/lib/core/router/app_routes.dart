@@ -1,0 +1,16 @@
+/// Typed route paths and route names shared by Android APK and Web Portal.
+abstract final class AppRoutes {
+  static const String dashboard = '/';
+  static const String licenses = '/licenses';
+  static const String applications = '/applications';
+  static const String compliance = '/compliance';
+  static const String settings = '/settings';
+  static const String legacyRainwater = '/legacy-rainwater';
+
+  static const String dashboardName = 'dashboard';
+  static const String licensesName = 'licenses';
+  static const String applicationsName = 'applications';
+  static const String complianceName = 'compliance';
+  static const String settingsName = 'settings';
+  static const String legacyRainwaterName = 'legacy-rainwater';
+}

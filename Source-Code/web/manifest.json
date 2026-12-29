@@ -1,11 +1,11 @@
 {
-    "name": "rainwater_calculator",
-    "short_name": "rainwater_calculator",
+    "name": "LICENSIA",
+    "short_name": "LICENSIA",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0F2A47",
+    "theme_color": "#0F2A47",
+    "description": "LICENSIA — Unified Licensing, Compliance & Credential Management Portal.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

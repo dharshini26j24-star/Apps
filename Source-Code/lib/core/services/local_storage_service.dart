@@ -1,0 +1,65 @@
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Offline-first key-value & JSON storage backed by SharedPreferences.
+/// Works consistently across Android APK and Web Portal (localStorage).
+class LocalStorageService {
+  static const String _themeModeKey = 'licensia_theme_mode';
+  static const String _workspaceKey = 'licensia_workspace_profile';
+
+  SharedPreferences? _prefs;
+
+  Future<SharedPreferences> _ensurePrefs() async {
+    return _prefs ??= await SharedPreferences.getInstance();
+  }
+
+  Future<String?> getThemeModeName() async {
+    try {
+      final prefs = await _ensurePrefs();
+      return prefs.getString(_themeModeKey);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<bool> saveThemeModeName(String modeName) async {
+    try {
+      final prefs = await _ensurePrefs();
+      return await prefs.setString(_themeModeKey, modeName);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<Map<String, dynamic>> readJson(String key) async {
+    try {
+      final prefs = await _ensurePrefs();
+      final raw = prefs.getString(key);
+      if (raw == null || raw.isEmpty) return <String, dynamic>{};
+      final decoded = jsonDecode(raw);
+      return decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
+    } catch (_) {
+      return <String, dynamic>{};
+    }
+  }
+
+  Future<bool> writeJson(String key, Map<String, dynamic> value) async {
+    try {
+      final prefs = await _ensurePrefs();
+      return await prefs.setString(key, jsonEncode(value));
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<String> getWorkspaceName() async {
+    final data = await readJson(_workspaceKey);
+    final name = data['name'];
+    return name is String && name.trim().isNotEmpty ? name : 'Default Organization';
+  }
+
+  Future<bool> saveWorkspaceName(String name) async {
+    return writeJson(_workspaceKey, <String, dynamic>{'name': name.trim()});
+  }
+}

@@ -1,11 +1,77 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
 
+import 'core/config/app_config.dart';
+import 'core/router/app_router.dart';
+import 'core/state/app_state.dart';
+import 'core/theme/app_theme.dart';
 import 'screens/calculator_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
-import 'theme/app_theme.dart';
+import 'theme/app_theme.dart' as legacy_theme;
 
+/// Root widget for LICENSIA supporting Android APK and Web Portal from one codebase.
+class LicensiaApp extends StatefulWidget {
+  const LicensiaApp({
+    super.key,
+    this.appState,
+    this.router,
+  });
+
+  final AppState? appState;
+  final GoRouter? router;
+
+  @override
+  State<LicensiaApp> createState() => _LicensiaAppState();
+}
+
+class _LicensiaAppState extends State<LicensiaApp> {
+  late final AppState _appState;
+  late final bool _ownsAppState;
+  late final GoRouter _router;
+  late final bool _ownsRouter;
+
+  @override
+  void initState() {
+    super.initState();
+    _ownsAppState = widget.appState == null;
+    _appState = widget.appState ?? AppState();
+    _appState.initialize();
+
+    _ownsRouter = widget.router == null;
+    _router = widget.router ?? createAppRouter();
+  }
+
+  @override
+  void dispose() {
+    if (_ownsRouter) _router.dispose();
+    if (_ownsAppState) _appState.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppStateScope(
+      state: _appState,
+      child: AnimatedBuilder(
+        animation: _appState,
+        builder: (context, _) {
+          return MaterialApp.router(
+            title: AppConfig.appName,
+            debugShowCheckedModeBanner: false,
+            theme: LicensiaTheme.light,
+            darkTheme: LicensiaTheme.dark,
+            themeMode: _appState.themeMode,
+            routerConfig: _router,
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Preserved starter RainWaterApp from the template so existing functionality remains intact.
 class RainWaterApp extends StatefulWidget {
   const RainWaterApp({super.key});
 
@@ -29,8 +95,8 @@ class _RainWaterAppState extends State<RainWaterApp> {
     return MaterialApp(
       title: 'RainWater Calculator',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
+      theme: legacy_theme.AppTheme.light,
+      darkTheme: legacy_theme.AppTheme.dark,
       themeMode: _themeMode,
       home: Scaffold(
         body: IndexedStack(index: _selectedIndex, children: destinations),
