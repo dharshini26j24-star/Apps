@@ -1,6 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/localization/app_localizations.dart';
+import '../../../core/localization/localized_content.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/state/app_state.dart';
 import '../../../core/theme/app_theme.dart';
@@ -112,6 +114,17 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
         missedIds: missedIds,
         masteredIds: masteredIds,
       );
+      if (mounted) {
+        final s = AppStrings.of(context);
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(s.notifQuizSaved),
+              duration: const Duration(seconds: 2),
+            ),
+          );
+      }
     }
   }
 
@@ -135,17 +148,30 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
     }
   }
 
+  String _localizedTypeLabel(QuizQuestionType type, AppStrings s) {
+    switch (type) {
+      case QuizQuestionType.multipleChoice:
+        return s.quizTypeMcq;
+      case QuizQuestionType.trueFalse:
+        return s.quizTypeTf;
+      case QuizQuestionType.scenarioBased:
+        return s.quizTypeScenario;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
+    final lang = AppStateScope.of(context).language;
+    final s = AppStrings.forLanguage(lang);
     final total = _pack.questions.length;
 
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
-          tooltip: 'Back to Quiz Center',
+          tooltip: s.btnBackToQuizCenter,
           onPressed: () {
             if (context.canPop()) {
               context.pop();
@@ -154,15 +180,17 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
             }
           },
         ),
-        title: Text(_pack.title),
+        title: Text(LocalizedContent.quizPackTitle(_pack, lang)),
       ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 920),
             child: _completed
-                ? _buildResultsAndReview(context, textTheme, colors, total)
-                : _buildQuestionView(context, textTheme, colors, total),
+                ? _buildResultsAndReview(
+                    context, textTheme, colors, total, lang, s)
+                : _buildQuestionView(
+                    context, textTheme, colors, total, lang, s),
           ),
         ),
       ),
@@ -174,11 +202,15 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
     TextTheme textTheme,
     ColorScheme colors,
     int total,
+    AppLanguage lang,
+    AppStrings s,
   ) {
     final question = _pack.questions[_currentIndex];
     final selected = _selectedAnswers[_currentIndex];
     final hasAnswered = selected != null;
     final isCorrect = selected == question.correctIndex;
+    final scenario = LocalizedContent.questionScenario(question, lang);
+    final options = LocalizedContent.questionOptions(question, lang);
 
     return ListView(
       padding: ResponsiveLayout.pagePadding(context),
@@ -188,14 +220,14 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
           children: [
             Expanded(
               child: Text(
-                'Question ${_currentIndex + 1} of $total',
+                s.quizQuestionProgress(_currentIndex + 1, total),
                 style: textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w800,
                 ),
               ),
             ),
             StatusChip(
-              label: question.type.label,
+              label: _localizedTypeLabel(question.type, s),
               tone: _toneForType(question.type),
             ),
             const SizedBox(width: 8),
@@ -225,7 +257,7 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (question.scenarioContext != null) ...[
+                if (scenario != null) ...[
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
@@ -244,7 +276,7 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            question.scenarioContext!,
+                            scenario,
                             style: textTheme.bodyMedium?.copyWith(
                               color: colors.onSurface,
                               fontWeight: FontWeight.w600,
@@ -257,24 +289,23 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
                   const SizedBox(height: 16),
                 ],
                 Text(
-                  question.prompt,
+                  LocalizedContent.questionPrompt(question, lang),
                   style: textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 18),
-                for (var i = 0; i < question.options.length; i++) ...[
+                for (var i = 0; i < options.length; i++) ...[
                   _OptionTile(
                     key: ValueKey('runner_option_$i'),
-                    label: question.options[i],
+                    label: options[i],
                     index: i,
                     selected: selected == i,
                     hasAnswered: hasAnswered,
                     isCorrectOption: i == question.correctIndex,
                     onTap: () => _selectAnswer(i),
                   ),
-                  if (i < question.options.length - 1)
-                    const SizedBox(height: 10),
+                  if (i < options.length - 1) const SizedBox(height: 10),
                 ],
                 if (hasAnswered) ...[
                   const SizedBox(height: 18),
@@ -310,7 +341,9 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              isCorrect ? 'Correct! Explanation' : 'Explanation',
+                              isCorrect
+                                  ? s.quizCorrectExplanation
+                                  : s.quizExplanation,
                               style: textTheme.labelLarge?.copyWith(
                                 color: isCorrect
                                     ? LicensiaTheme.success
@@ -322,7 +355,7 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          question.explanation,
+                          LocalizedContent.questionExplanation(question, lang),
                           style: textTheme.bodyMedium?.copyWith(
                             color: colors.onSurface,
                           ),
@@ -336,8 +369,8 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
                     child: LicensiaButton(
                       key: const ValueKey('runner_next_btn'),
                       label: _currentIndex + 1 < total
-                          ? 'Next Question'
-                          : 'View Score & Answer Review',
+                          ? s.btnNextQuestion
+                          : s.btnViewScoreReview,
                       icon: Icons.arrow_forward_rounded,
                       onPressed: _goNext,
                     ),
@@ -356,6 +389,8 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
     TextTheme textTheme,
     ColorScheme colors,
     int total,
+    AppLanguage lang,
+    AppStrings s,
   ) {
     final percent = total <= 0 ? 0 : ((_score / total) * 100).round();
     final passed = percent >= 60;
@@ -375,7 +410,9 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 StatusChip(
-                  label: passed ? 'Passed • Saved to History' : 'Review Recommended',
+                  label: passed
+                      ? 'Passed • Saved to History'
+                      : 'Review Recommended',
                   tone: passed ? StatusTone.success : StatusTone.warning,
                   icon: passed
                       ? Icons.emoji_events_rounded
@@ -383,7 +420,7 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
                 ),
                 const SizedBox(height: 14),
                 Text(
-                  'Final Score: $_score / $total ($percent%)',
+                  s.quizFinalScore(_score, total, percent),
                   key: const ValueKey('runner_final_score'),
                   style: textTheme.headlineMedium?.copyWith(
                     color: Colors.white,
@@ -392,9 +429,7 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  passed
-                      ? 'Great job! Your result has been saved to your LICENSIA Quiz History.'
-                      : 'Review the explanations below and retake the quiz to boost your mastery.',
+                  s.notifQuizSaved,
                   style: textTheme.bodyMedium?.copyWith(
                     color: Colors.white.withValues(alpha: 0.9),
                   ),
@@ -412,7 +447,7 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
                         foregroundColor: LicensiaTheme.deepBlue,
                       ),
                       icon: const Icon(Icons.replay_rounded),
-                      label: const Text('Retake Quiz'),
+                      label: Text(s.btnRetakeQuiz),
                     ),
                     OutlinedButton.icon(
                       key: const ValueKey('runner_back_center_btn'),
@@ -422,7 +457,7 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
                         side: const BorderSide(color: Colors.white70),
                       ),
                       icon: const Icon(Icons.history_rounded),
-                      label: const Text('Back to Quiz Center'),
+                      label: Text(s.btnBackToQuizCenter),
                     ),
                   ],
                 ),
@@ -434,13 +469,8 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
 
         // Answer Review Section
         Text(
-          'Answer Review',
+          s.quizAnswerReview,
           style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          'Inspect every question, your selected answer, the correct choice, and its legal explanation.',
-          style: textTheme.bodyMedium,
         ),
         const SizedBox(height: 14),
         for (var i = 0; i < _pack.questions.length; i++) ...[
@@ -448,6 +478,8 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
             index: i,
             question: _pack.questions[i],
             selectedIndex: _selectedAnswers[i],
+            language: lang,
+            strings: s,
           ),
           if (i < _pack.questions.length - 1) const SizedBox(height: 12),
         ],
@@ -538,21 +570,25 @@ class _AnswerReviewCard extends StatelessWidget {
     required this.index,
     required this.question,
     required this.selectedIndex,
+    required this.language,
+    required this.strings,
   });
 
   final int index;
   final QuizQuestionItem question;
   final int? selectedIndex;
+  final AppLanguage language;
+  final AppStrings strings;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
     final isCorrect = selectedIndex == question.correctIndex;
-    final yourAnswer = selectedIndex != null
-        ? question.options[selectedIndex!]
-        : 'Not answered';
-    final correctAnswer = question.options[question.correctIndex];
+    final options = LocalizedContent.questionOptions(question, language);
+    final yourAnswer =
+        selectedIndex != null ? options[selectedIndex!] : 'Not answered';
+    final correctAnswer = options[question.correctIndex];
 
     return SectionCard(
       child: Column(
@@ -573,7 +609,7 @@ class _AnswerReviewCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            question.prompt,
+            LocalizedContent.questionPrompt(question, language),
             style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 8),
@@ -596,7 +632,7 @@ class _AnswerReviewCard extends StatelessWidget {
           ],
           const SizedBox(height: 8),
           Text(
-            'Explanation: ${question.explanation}',
+            '${strings.quizExplanation}: ${LocalizedContent.questionExplanation(question, language)}',
             style: textTheme.bodySmall?.copyWith(color: colors.onSurface),
           ),
         ],

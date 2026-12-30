@@ -6,6 +6,7 @@ import '../../features/auth/data/auth_user.dart';
 import '../../features/learning/data/learning_modules_data.dart';
 import '../../features/profile/data/profile_repository.dart';
 import '../../features/profile/data/user_profile.dart';
+import '../localization/app_localizations.dart';
 import '../services/local_storage_service.dart';
 
 /// Root application state for LICENSIA.
@@ -31,6 +32,10 @@ class AppState extends ChangeNotifier {
   bool _initialized = false;
 
   ThemeMode get themeMode => _themeMode;
+  AppLanguage get language => _userProfile.preferredLanguage == 'Tamil'
+      ? AppLanguage.tamil
+      : AppLanguage.english;
+  bool get isTamil => language == AppLanguage.tamil;
   String get workspaceName => _workspaceName;
   AuthUser? get currentUser => _currentUser;
   UserProfile get userProfile => _userProfile;
@@ -70,6 +75,14 @@ class AppState extends ChangeNotifier {
     _themeMode = mode;
     notifyListeners();
     await _storage.saveThemeModeName(mode.name);
+  }
+
+  Future<void> setLanguage(AppLanguage lang) async {
+    final target = lang.profileValue;
+    if (_userProfile.preferredLanguage == target) return;
+    _userProfile = _userProfile.copyWith(preferredLanguage: target);
+    notifyListeners();
+    await _profileRepository.saveProfile(_userProfile);
   }
 
   Future<void> setWorkspaceName(String name) async {

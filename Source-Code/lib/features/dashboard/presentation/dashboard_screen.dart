@@ -2,11 +2,14 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/config/app_config.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/state/app_state.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/animated_fade_slide.dart';
+import '../../../core/widgets/language_switcher.dart';
 import '../../../core/widgets/licensia_button.dart';
+import '../../../core/widgets/notifications_dialog.dart';
 import '../../../core/widgets/page_header.dart';
 import '../../../core/widgets/responsive_layout.dart';
 import '../../../core/widgets/section_card.dart';
@@ -78,6 +81,7 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
     final textTheme = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
     final appState = AppStateScope.of(context);
+    final s = AppStrings.of(context);
     final profile = appState.userProfile;
     final progress = profile.learningProgress;
     final currentTip = DashboardContent.dailyTips[_tipIndex];
@@ -103,11 +107,26 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
                   subtitle:
                       '${appState.workspaceName} • ${AppConfig.appTagline}',
                   showLayoutBadge: true,
-                  trailing: InkWell(
-                    key: const ValueKey('dashboard_profile_btn'),
-                    onTap: () => context.push(AppRoutes.profile),
-                    borderRadius: BorderRadius.circular(999),
-                    child: ProfileAvatar(profile: profile, radius: 20),
+                  trailing: Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      const LanguageSwitcher(compact: true),
+                      IconButton(
+                        key: const ValueKey('dashboard_notifications_btn'),
+                        tooltip: s.btnNotifications,
+                        icon: const Icon(Icons.notifications_outlined),
+                        onPressed: () =>
+                            showLocalizedNotificationsDialog(context),
+                      ),
+                      InkWell(
+                        key: const ValueKey('dashboard_profile_btn'),
+                        onTap: () => context.push(AppRoutes.profile),
+                        borderRadius: BorderRadius.circular(999),
+                        child: ProfileAvatar(profile: profile, radius: 20),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -134,7 +153,7 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Welcome back, ${profile.name}',
+                        s.welcomeBack(profile.name),
                         style: const TextStyle(
                           color: Colors.white70,
                           fontWeight: FontWeight.w700,
@@ -142,9 +161,9 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      const Text(
-                        'Your Legal Awareness & Licensing Command Center',
-                        style: TextStyle(
+                      Text(
+                        s.dashboardHeroTitle,
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 23,
                           height: 1.25,
@@ -163,7 +182,7 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
                               foregroundColor: LicensiaTheme.deepBlue,
                             ),
                             icon: const Icon(Icons.verified_user_rounded),
-                            label: const Text('Explore Licenses'),
+                            label: Text(s.btnExploreLicenses),
                           ),
                           OutlinedButton.icon(
                             onPressed: () => context.go(AppRoutes.applications),
@@ -172,7 +191,7 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
                               side: const BorderSide(color: Colors.white54),
                             ),
                             icon: const Icon(Icons.assignment_outlined),
-                            label: const Text('Applications'),
+                            label: Text(s.navApplications),
                           ),
                           OutlinedButton.icon(
                             onPressed: () => context.push(AppRoutes.profile),
@@ -181,7 +200,7 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
                               side: const BorderSide(color: Colors.white54),
                             ),
                             icon: const Icon(Icons.person_outline_rounded),
-                            label: const Text('My Profile'),
+                            label: Text(s.btnMyProfile),
                           ),
                         ],
                       ),
@@ -260,7 +279,7 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  'Daily Legal Tip',
+                                  s.sectionDailyTip,
                                   style: textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -327,7 +346,7 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  'Progress Tracking',
+                                  s.sectionProgressTracking,
                                   style: textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -389,7 +408,7 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Learning Categories',
+                      s.sectionLearningCategories,
                       style: textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w800,
                       ),
@@ -417,7 +436,7 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
                     ),
                     const SizedBox(height: 18),
                     Text(
-                      'Popular Topics',
+                      s.sectionPopularTopics,
                       style: textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w800,
                       ),
@@ -465,14 +484,14 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
                       runSpacing: 8,
                       children: [
                         Text(
-                          'Creative Commons Information',
+                          s.sectionCcInfo,
                           style: textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.w800,
                           ),
                         ),
                         LicensiaButton(
                           key: const ValueKey('dashboard_cc_compare_btn'),
-                          label: 'Compare All 6',
+                          label: s.btnCompareAll6,
                           icon: Icons.compare_arrows_rounded,
                           variant: LicensiaButtonVariant.secondary,
                           onPressed: () => context.push(AppRoutes.ccCompare),
@@ -588,7 +607,7 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  'Interactive Quizzes',
+                                  s.sectionInteractiveQuizzes,
                                   style: textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -600,7 +619,7 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
                                     context.push(AppRoutes.quizzes),
                                 icon: const Icon(Icons.open_in_new_rounded,
                                     size: 16),
-                                label: const Text('Quiz Center'),
+                                label: Text(s.btnQuizCenter),
                               ),
                             ],
                           ),
@@ -629,7 +648,7 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  'Quick Navigation',
+                                  s.sectionQuickNavigation,
                                   style: textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -643,27 +662,27 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
                             runSpacing: 10,
                             children: [
                               LicensiaButton(
-                                label: 'Licenses',
+                                label: s.navLicenses,
                                 icon: Icons.verified_user_outlined,
                                 onPressed: () =>
                                     context.go(AppRoutes.licenses),
                               ),
                               LicensiaButton(
-                                label: 'Applications',
+                                label: s.navApplications,
                                 icon: Icons.assignment_outlined,
                                 variant: LicensiaButtonVariant.secondary,
                                 onPressed: () =>
                                     context.go(AppRoutes.applications),
                               ),
                               LicensiaButton(
-                                label: 'Compliance',
+                                label: s.navCompliance,
                                 icon: Icons.gavel_outlined,
                                 variant: LicensiaButtonVariant.outline,
                                 onPressed: () =>
                                     context.go(AppRoutes.compliance),
                               ),
                               LicensiaButton(
-                                label: 'Quiz Center',
+                                label: s.btnQuizCenter,
                                 icon: Icons.quiz_outlined,
                                 variant: LicensiaButtonVariant.outline,
                                 onPressed: () =>
@@ -671,7 +690,7 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
                               ),
                               LicensiaButton(
                                 key: const ValueKey('dashboard_assessment_btn'),
-                                label: 'Pre/Post Assessment',
+                                label: s.btnAssessment,
                                 icon: Icons.trending_up_rounded,
                                 variant: LicensiaButtonVariant.outline,
                                 onPressed: () =>
@@ -681,7 +700,7 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
                                 key: const ValueKey(
                                   'dashboard_recommendations_btn',
                                 ),
-                                label: 'Recommended For You',
+                                label: s.btnRecommendations,
                                 icon: Icons.auto_awesome_rounded,
                                 variant: LicensiaButtonVariant.secondary,
                                 onPressed: () =>
@@ -691,21 +710,21 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
                                 key: const ValueKey(
                                   'dashboard_knowledge_btn',
                                 ),
-                                label: 'Knowledge Centre',
+                                label: s.btnKnowledgeCentre,
                                 icon: Icons.search_rounded,
                                 variant: LicensiaButtonVariant.secondary,
                                 onPressed: () =>
                                     context.push(AppRoutes.knowledge),
                               ),
                               LicensiaButton(
-                                label: 'Profile',
+                                label: s.btnMyProfile,
                                 icon: Icons.person_outline_rounded,
                                 variant: LicensiaButtonVariant.outline,
                                 onPressed: () =>
                                     context.push(AppRoutes.profile),
                               ),
                               LicensiaButton(
-                                label: 'Settings',
+                                label: s.navSettings,
                                 icon: Icons.tune_rounded,
                                 variant: LicensiaButtonVariant.outline,
                                 onPressed: () =>

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/localization/app_localizations.dart';
+import '../../../core/localization/localized_content.dart';
 import '../../../core/state/app_state.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/animated_fade_slide.dart';
@@ -12,7 +14,7 @@ import '../../licenses/presentation/concept_illustration.dart';
 import '../data/learning_modules_data.dart';
 
 /// Interactive Beginner, Intermediate, and Advanced learning modules with
-/// lessons, visual illustrations, practical examples, and saved completion tracking.
+/// English/Tamil lessons, visual illustrations, examples, and saved progress.
 class LearningModulesScreen extends StatefulWidget {
   const LearningModulesScreen({super.key});
 
@@ -34,15 +36,33 @@ class _LearningModulesScreenState extends State<LearningModulesScreen> {
     }
   }
 
-  String _labelForLevel(LearningLevel level) {
+  String _labelForLevel(LearningLevel level, AppStrings s) {
     switch (level) {
       case LearningLevel.beginner:
-        return 'Beginner';
+        return s.levelBeginner;
       case LearningLevel.intermediate:
-        return 'Intermediate';
+        return s.levelIntermediate;
       case LearningLevel.advanced:
-        return 'Advanced';
+        return s.levelAdvanced;
     }
+  }
+
+  Future<void> _toggleLessonWithNotification(LearningLesson lesson) async {
+    final appState = AppStateScope.of(context);
+    final wasCompleted = appState.isLessonCompleted(lesson.id);
+    await appState.toggleLessonCompletion(lesson.id);
+    if (!mounted) return;
+    final s = AppStrings.of(context);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            wasCompleted ? s.notifLessonUnchecked : s.notifLessonCompleted,
+          ),
+          duration: const Duration(seconds: 2),
+        ),
+      );
   }
 
   void _openLessonReader(LearningLesson lesson) {
@@ -55,14 +75,20 @@ class _LearningModulesScreenState extends State<LearningModulesScreen> {
         return AnimatedBuilder(
           animation: appState,
           builder: (ctx, _) {
+            final lang = appState.language;
+            final s = AppStrings.forLanguage(lang);
             final completed = appState.isLessonCompleted(lesson.id);
+            final keyPoints = LocalizedContent.lessonKeyPoints(lesson, lang);
+
             return AlertDialog(
               title: Row(
                 children: [
-                  Expanded(child: Text(lesson.title)),
+                  Expanded(
+                    child: Text(LocalizedContent.lessonTitle(lesson, lang)),
+                  ),
                   const SizedBox(width: 8),
                   StatusChip(
-                    label: _labelForLevel(lesson.level),
+                    label: _labelForLevel(lesson.level, s),
                     tone: _toneForLevel(lesson.level),
                   ),
                 ],
@@ -76,16 +102,19 @@ class _LearningModulesScreenState extends State<LearningModulesScreen> {
                     children: [
                       ConceptIllustration(type: lesson.illustrationType),
                       const SizedBox(height: 14),
-                      Text(lesson.summary, style: textTheme.bodyLarge),
+                      Text(
+                        LocalizedContent.lessonSummary(lesson, lang),
+                        style: textTheme.bodyLarge,
+                      ),
                       const SizedBox(height: 14),
                       Text(
-                        'Key Takeaways',
+                        s.keyTakeaways,
                         style: textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w800,
                         ),
                       ),
                       const SizedBox(height: 6),
-                      for (final point in lesson.keyPoints)
+                      for (final point in keyPoints)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 6),
                           child: Row(
@@ -117,7 +146,7 @@ class _LearningModulesScreenState extends State<LearningModulesScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              lesson.practicalExampleTitle,
+                              LocalizedContent.lessonExampleTitle(lesson, lang),
                               style: textTheme.labelLarge?.copyWith(
                                 color: colors.primary,
                                 fontWeight: FontWeight.w800,
@@ -125,7 +154,7 @@ class _LearningModulesScreenState extends State<LearningModulesScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              lesson.practicalExample,
+                              LocalizedContent.lessonExample(lesson, lang),
                               style: textTheme.bodyMedium?.copyWith(
                                 color: colors.onSurface,
                               ),
@@ -140,11 +169,11 @@ class _LearningModulesScreenState extends State<LearningModulesScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(ctx).pop(),
-                  child: const Text('Close'),
+                  child: Text(s.btnClose),
                 ),
                 LicensiaButton(
                   key: ValueKey('reader_complete_${lesson.id}'),
-                  label: completed ? 'Completed' : 'Mark Complete',
+                  label: completed ? s.btnCompleted : s.btnMarkComplete,
                   icon: completed
                       ? Icons.check_circle_rounded
                       : Icons.task_alt_rounded,
@@ -164,6 +193,8 @@ class _LearningModulesScreenState extends State<LearningModulesScreen> {
   @override
   Widget build(BuildContext context) {
     final appState = AppStateScope.of(context);
+    final lang = appState.language;
+    final s = AppStrings.forLanguage(lang);
     final progress = appState.userProfile.learningProgress;
     final textTheme = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
@@ -184,13 +215,12 @@ class _LearningModulesScreenState extends State<LearningModulesScreen> {
               AnimatedFadeSlide(
                 duration: const Duration(milliseconds: 280),
                 child: PageHeader(
-                  title: 'Learning Modules & Compliance',
-                  subtitle:
-                      'Beginner, Intermediate, and Advanced lessons with illustrations, examples, and saved progress.',
+                  title: s.learningModulesTitle,
+                  subtitle: s.learningModulesSubtitle,
                   trailing: StatusChip(
                     key: const ValueKey('modules_progress_chip'),
                     label:
-                        '${progress.completedLessonIds.length}/${LearningModulesData.totalLessonCount} Completed',
+                        '${progress.completedLessonIds.length}/${LearningModulesData.totalLessonCount} ${s.btnCompleted}',
                     tone: StatusTone.success,
                     icon: Icons.school_rounded,
                   ),
@@ -212,7 +242,7 @@ class _LearningModulesScreenState extends State<LearningModulesScreen> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Curriculum Progress Tracker',
+                              s.curriculumProgressTitle,
                               style: textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w800,
                               ),
@@ -241,7 +271,7 @@ class _LearningModulesScreenState extends State<LearningModulesScreen> {
                           for (final module in LearningModulesData.modules)
                             StatusChip(
                               label:
-                                  '${module.levelLabel}: ${module.lessons.where((l) => appState.isLessonCompleted(l.id)).length}/${module.lessons.length}',
+                                  '${_labelForLevel(module.level, s)}: ${module.lessons.where((l) => appState.isLessonCompleted(l.id)).length}/${module.lessons.length}',
                               tone: _toneForLevel(module.level),
                             ),
                         ],
@@ -261,13 +291,13 @@ class _LearningModulesScreenState extends State<LearningModulesScreen> {
                   children: [
                     ChoiceChip(
                       key: const ValueKey('level_filter_all'),
-                      label: const Text('All Levels (9)'),
+                      label: Text(s.levelAll),
                       selected: _selectedLevel == null,
                       onSelected: (_) => setState(() => _selectedLevel = null),
                     ),
                     ChoiceChip(
                       key: const ValueKey('level_filter_beginner'),
-                      label: const Text('Beginner (3)'),
+                      label: Text('${s.levelBeginner} (3)'),
                       selected: _selectedLevel == LearningLevel.beginner,
                       onSelected: (_) => setState(
                         () => _selectedLevel = LearningLevel.beginner,
@@ -275,7 +305,7 @@ class _LearningModulesScreenState extends State<LearningModulesScreen> {
                     ),
                     ChoiceChip(
                       key: const ValueKey('level_filter_intermediate'),
-                      label: const Text('Intermediate (3)'),
+                      label: Text('${s.levelIntermediate} (3)'),
                       selected: _selectedLevel == LearningLevel.intermediate,
                       onSelected: (_) => setState(
                         () => _selectedLevel = LearningLevel.intermediate,
@@ -283,7 +313,7 @@ class _LearningModulesScreenState extends State<LearningModulesScreen> {
                     ),
                     ChoiceChip(
                       key: const ValueKey('level_filter_advanced'),
-                      label: const Text('Advanced (3)'),
+                      label: Text('${s.levelAdvanced} (3)'),
                       selected: _selectedLevel == LearningLevel.advanced,
                       onSelected: (_) => setState(
                         () => _selectedLevel = LearningLevel.advanced,
@@ -304,13 +334,13 @@ class _LearningModulesScreenState extends State<LearningModulesScreen> {
                       Row(
                         children: [
                           StatusChip(
-                            label: module.levelLabel,
+                            label: _labelForLevel(module.level, s),
                             tone: _toneForLevel(module.level),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              module.title,
+                              LocalizedContent.moduleTitle(module, lang),
                               style: textTheme.titleLarge?.copyWith(
                                 fontWeight: FontWeight.w800,
                               ),
@@ -319,7 +349,10 @@ class _LearningModulesScreenState extends State<LearningModulesScreen> {
                         ],
                       ),
                       const SizedBox(height: 4),
-                      Text(module.subtitle, style: textTheme.bodyMedium),
+                      Text(
+                        LocalizedContent.moduleSubtitle(module, lang),
+                        style: textTheme.bodyMedium,
+                      ),
                       const SizedBox(height: 12),
                       ResponsiveGrid(
                         mobileColumns: 1,
@@ -329,11 +362,13 @@ class _LearningModulesScreenState extends State<LearningModulesScreen> {
                           for (final lesson in module.lessons)
                             _LessonCard(
                               lesson: lesson,
-                              levelLabel: module.levelLabel,
+                              language: lang,
+                              strings: s,
+                              levelLabel: _labelForLevel(module.level, s),
                               levelTone: _toneForLevel(module.level),
                               completed: appState.isLessonCompleted(lesson.id),
                               onToggleComplete: () =>
-                                  appState.toggleLessonCompletion(lesson.id),
+                                  _toggleLessonWithNotification(lesson),
                               onOpenLesson: () => _openLessonReader(lesson),
                             ),
                         ],
@@ -354,6 +389,8 @@ class _LearningModulesScreenState extends State<LearningModulesScreen> {
 class _LessonCard extends StatelessWidget {
   const _LessonCard({
     required this.lesson,
+    required this.language,
+    required this.strings,
     required this.levelLabel,
     required this.levelTone,
     required this.completed,
@@ -362,6 +399,8 @@ class _LessonCard extends StatelessWidget {
   });
 
   final LearningLesson lesson;
+  final AppLanguage language;
+  final AppStrings strings;
   final String levelLabel;
   final StatusTone levelTone;
   final bool completed;
@@ -392,7 +431,7 @@ class _LessonCard extends StatelessWidget {
               IconButton(
                 key: ValueKey('toggle_lesson_${lesson.id}'),
                 tooltip:
-                    completed ? 'Mark as incomplete' : 'Mark lesson complete',
+                    completed ? strings.btnCompleted : strings.btnMarkComplete,
                 icon: Icon(
                   completed
                       ? Icons.check_circle_rounded
@@ -409,12 +448,12 @@ class _LessonCard extends StatelessWidget {
           ConceptIllustration(type: lesson.illustrationType),
           const SizedBox(height: 12),
           Text(
-            lesson.title,
+            LocalizedContent.lessonTitle(lesson, language),
             style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 6),
           Text(
-            lesson.summary,
+            LocalizedContent.lessonSummary(lesson, language),
             style: textTheme.bodySmall?.copyWith(color: colors.onSurface),
           ),
           const SizedBox(height: 10),
@@ -426,7 +465,7 @@ class _LessonCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(10),
             ),
             child: Text(
-              '${lesson.practicalExampleTitle}: ${lesson.practicalExample}',
+              '${LocalizedContent.lessonExampleTitle(lesson, language)}: ${LocalizedContent.lessonExample(lesson, language)}',
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
               style: textTheme.bodySmall?.copyWith(color: colors.onSurface),
@@ -439,7 +478,9 @@ class _LessonCard extends StatelessWidget {
               key: ValueKey('open_lesson_${lesson.id}'),
               onPressed: onOpenLesson,
               icon: const Icon(Icons.menu_book_rounded, size: 17),
-              label: Text(completed ? 'Review Lesson' : 'Start Lesson'),
+              label: Text(
+                completed ? strings.btnReviewLesson : strings.btnStartLesson,
+              ),
             ),
           ),
         ],

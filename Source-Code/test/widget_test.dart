@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:licensia/app.dart';
+import 'package:licensia/core/localization/app_localizations.dart';
+import 'package:licensia/core/localization/localized_content.dart';
 import 'package:licensia/core/router/app_router.dart';
 import 'package:licensia/core/router/app_routes.dart';
 import 'package:licensia/core/theme/app_theme.dart';
@@ -18,6 +20,83 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
+
+  test(
+      'AppStrings and LocalizedContent provide English and Tamil translations for nav, buttons, lessons, quizzes, and notifications',
+      () {
+    const en = AppStrings(AppLanguage.english);
+    const ta = AppStrings(AppLanguage.tamil);
+
+    expect(en.navDashboard, 'Dashboard');
+    expect(ta.navDashboard, 'முகப்பு');
+    expect(ta.btnGetStarted, 'தொடங்குங்கள்');
+    expect(ta.sampleNotifications.length, 3);
+    expect(ta.sampleNotifications.first.title, isNot(en.sampleNotifications.first.title));
+
+    for (final lesson in LearningModulesData.allLessons) {
+      expect(
+        LocalizedContent.lessonTitle(lesson, AppLanguage.tamil),
+        isNot(lesson.title),
+      );
+    }
+    for (final q in QuizBank.packs.expand((p) => p.questions)) {
+      expect(
+        LocalizedContent.questionPrompt(q, AppLanguage.tamil),
+        isNot(q.prompt),
+      );
+      expect(
+        LocalizedContent.questionExplanation(q, AppLanguage.tamil),
+        isNot(q.explanation),
+      );
+    }
+  });
+
+  testWidgets(
+      'LanguageSwitcher toggles English/Tamil live across navigation, lessons, quizzes, buttons, and notifications',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final router = createAppRouter(initialLocation: AppRoutes.dashboard);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(LicensiaApp(router: router));
+    await tester.pumpAndSettle();
+
+    // Switch to Tamil via LanguageSwitcher
+    await tester.tap(find.byKey(const ValueKey('lang_switch_ta')));
+    await tester.pumpAndSettle();
+
+    // Navigation, buttons, and snackbar notification switched to Tamil
+    expect(find.text('முகப்பு'), findsOneWidget);
+    expect(find.text('உரிமங்கள்'), findsWidgets);
+    expect(find.text('பாடங்கள்'), findsWidgets);
+    expect(find.text('அமைப்புகள்'), findsWidgets);
+
+    // Open localized Notifications dialog
+    await tester.tap(find.byKey(const ValueKey('dashboard_notifications_btn')));
+    await tester.pumpAndSettle();
+    expect(find.text('தினசரி சட்ட குறிப்பு தயாராக உள்ளது'), findsOneWidget);
+    await tester.tap(find.text('மூடுக'));
+    await tester.pumpAndSettle();
+
+    // Lessons screen displays Tamil modules & lessons
+    router.go(AppRoutes.compliance);
+    await tester.pumpAndSettle();
+    expect(find.text('கற்றல் தொகுதிகள் & சட்ட இணக்கம்'), findsOneWidget);
+    expect(find.text('ஆரம்ப நிலை (3)'), findsOneWidget);
+
+    // Quiz Runner displays Tamil question, options & explanation
+    router.go('/quizzes/quiz_cc_mastery');
+    await tester.pumpAndSettle();
+    expect(find.text('பல தேர்வு'), findsOneWidget);
+    expect(
+      find.text('TASL ஆதாரக் குறிப்பு தரநிலையில் உள்ள நான்கு கூறுகள் யாவை?'),
+      findsOneWidget,
+    );
   });
 
   test(

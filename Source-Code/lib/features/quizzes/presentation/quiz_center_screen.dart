@@ -1,6 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/localization/app_localizations.dart';
+import '../../../core/localization/localized_content.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/state/app_state.dart';
 import '../../../core/widgets/animated_fade_slide.dart';
@@ -20,6 +22,8 @@ class QuizCenterScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final appState = AppStateScope.of(context);
+    final lang = appState.language;
+    final s = AppStrings.forLanguage(lang);
     final history = appState.userProfile.quizHistory;
     final textTheme = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
@@ -46,7 +50,7 @@ class QuizCenterScreen extends StatelessWidget {
             }
           },
         ),
-        title: const Text('Quiz Center'),
+        title: Text(s.btnQuizCenter),
       ),
       body: SafeArea(
         child: Center(
@@ -55,12 +59,11 @@ class QuizCenterScreen extends StatelessWidget {
             child: ListView(
               padding: ResponsiveLayout.pagePadding(context),
               children: [
-                const AnimatedFadeSlide(
-                  duration: Duration(milliseconds: 280),
+                AnimatedFadeSlide(
+                  duration: const Duration(milliseconds: 280),
                   child: PageHeader(
-                    title: 'Interactive Quizzes & Assessment',
-                    subtitle:
-                        'Multiple-Choice, True/False, and Scenario-Based quizzes with automatic scoring, explanations, answer review, and history.',
+                    title: s.quizCenterTitle,
+                    subtitle: s.quizCenterSubtitle,
                   ),
                 ),
                 const SizedBox(height: 18),
@@ -112,7 +115,7 @@ class QuizCenterScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Practice by Question Format',
+                          s.quizPracticeByFormat,
                           style: textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w800,
                           ),
@@ -129,7 +132,7 @@ class QuizCenterScreen extends StatelessWidget {
                           children: [
                             LicensiaButton(
                               key: const ValueKey('practice_mcq_btn'),
-                              label: 'Multiple Choice',
+                              label: s.quizTypeMcq,
                               icon: Icons.list_alt_rounded,
                               variant: LicensiaButtonVariant.secondary,
                               onPressed: () =>
@@ -137,7 +140,7 @@ class QuizCenterScreen extends StatelessWidget {
                             ),
                             LicensiaButton(
                               key: const ValueKey('practice_tf_btn'),
-                              label: 'True / False',
+                              label: s.quizTypeTf,
                               icon: Icons.rule_rounded,
                               variant: LicensiaButtonVariant.secondary,
                               onPressed: () =>
@@ -145,7 +148,7 @@ class QuizCenterScreen extends StatelessWidget {
                             ),
                             LicensiaButton(
                               key: const ValueKey('practice_scenario_btn'),
-                              label: 'Scenario-Based',
+                              label: s.quizTypeScenario,
                               icon: Icons.cases_outlined,
                               variant: LicensiaButtonVariant.secondary,
                               onPressed: () =>
@@ -153,7 +156,7 @@ class QuizCenterScreen extends StatelessWidget {
                             ),
                             LicensiaButton(
                               key: const ValueKey('open_assessment_btn'),
-                              label: 'Pre / Post Assessment',
+                              label: s.btnAssessment,
                               icon: Icons.trending_up_rounded,
                               onPressed: () =>
                                   context.push(AppRoutes.assessment),
@@ -168,7 +171,7 @@ class QuizCenterScreen extends StatelessWidget {
 
                 // Curated Mixed Quiz Packs
                 Text(
-                  'Assessment Packs',
+                  s.quizAssessmentPacks,
                   style: textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
@@ -206,14 +209,17 @@ class QuizCenterScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 12),
                               Text(
-                                pack.title,
+                                LocalizedContent.quizPackTitle(pack, lang),
                                 style: textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                pack.description,
+                                LocalizedContent.quizPackDescription(
+                                  pack,
+                                  lang,
+                                ),
                                 style: textTheme.bodySmall?.copyWith(
                                   color: colors.onSurface,
                                 ),
@@ -232,7 +238,7 @@ class QuizCenterScreen extends StatelessWidget {
                               const SizedBox(height: 14),
                               LicensiaButton(
                                 key: ValueKey('launch_pack_${pack.id}'),
-                                label: 'Start Quiz',
+                                label: s.btnStartQuiz,
                                 icon: Icons.play_arrow_rounded,
                                 onPressed: () =>
                                     context.push('/quizzes/${pack.id}'),
@@ -258,7 +264,7 @@ class QuizCenterScreen extends StatelessWidget {
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                'Quiz History',
+                                s.quizHistoryTitle,
                                 style: textTheme.titleLarge?.copyWith(
                                   fontWeight: FontWeight.w800,
                                 ),

@@ -2,10 +2,13 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/config/app_config.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/state/app_state.dart';
 import '../../../core/widgets/animated_fade_slide.dart';
+import '../../../core/widgets/language_switcher.dart';
 import '../../../core/widgets/licensia_button.dart';
+import '../../../core/widgets/notifications_dialog.dart';
 import '../../../core/widgets/page_header.dart';
 import '../../../core/widgets/responsive_layout.dart';
 import '../../../core/widgets/section_card.dart';
@@ -23,6 +26,7 @@ class SettingsScreen extends StatelessWidget {
     final layout = ResponsiveLayout.of(context);
     final user = appState.currentUser;
     final profile = appState.userProfile;
+    final s = AppStrings.of(context);
 
     return SafeArea(
       child: Center(
@@ -31,11 +35,44 @@ class SettingsScreen extends StatelessWidget {
           child: ListView(
             padding: ResponsiveLayout.pagePadding(context),
             children: [
-              const AnimatedFadeSlide(
+              AnimatedFadeSlide(
                 child: PageHeader(
-                  title: 'Settings',
+                  title: s.navSettings,
                   subtitle:
-                      'Manage your account session, display theme, and runtime diagnostics.',
+                      'Manage your account session, language, display theme, and notifications.',
+                ),
+              ),
+              const SizedBox(height: 18),
+              AnimatedFadeSlide(
+                duration: const Duration(milliseconds: 380),
+                child: SectionCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        s.settingsLanguageTitle,
+                        style: textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        s.settingsLanguageSubtitle,
+                        style: textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 12),
+                      const LanguageSwitcher(),
+                      const SizedBox(height: 14),
+                      LicensiaButton(
+                        key: const ValueKey('settings_notifications_btn'),
+                        label: s.settingsNotificationsTitle,
+                        icon: Icons.notifications_active_outlined,
+                        variant: LicensiaButtonVariant.secondary,
+                        onPressed: () =>
+                            showLocalizedNotificationsDialog(context),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 18),
@@ -89,7 +126,7 @@ class SettingsScreen extends StatelessWidget {
                         children: [
                           LicensiaButton(
                             key: const ValueKey('settings_open_profile_btn'),
-                            label: 'Open Profile',
+                            label: s.btnOpenProfile,
                             icon: Icons.manage_accounts_rounded,
                             onPressed: () => context.push(AppRoutes.profile),
                           ),
@@ -113,7 +150,7 @@ class SettingsScreen extends StatelessWidget {
                           if (user != null)
                             LicensiaButton(
                               key: const ValueKey('settings_logout_btn'),
-                              label: 'Logout',
+                              label: s.btnLogout,
                               icon: Icons.logout_rounded,
                               variant: LicensiaButtonVariant.outline,
                               onPressed: () async {
@@ -137,7 +174,7 @@ class SettingsScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Appearance',
+                        s.settingsAppearance,
                         style: textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),

@@ -49,10 +49,12 @@ class PageHeader extends StatelessWidget {
             ),
           ],
         ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 10,
+          runSpacing: 8,
           children: [
-            if (showLayoutBadge) ...[
+            if (showLayoutBadge)
               StatusChip(
                 label:
                     '${AppConfig.platformLabel} • ${AppConfig.layoutLabel(layout)}',
@@ -63,8 +65,6 @@ class PageHeader extends StatelessWidget {
                         ? Icons.tablet_mac
                         : Icons.desktop_windows,
               ),
-              if (trailing != null) const SizedBox(width: 10),
-            ],
             ?trailing,
           ],
         ),

@@ -2,9 +2,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/config/app_config.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/animated_fade_slide.dart';
+import '../../../core/widgets/language_switcher.dart';
 import '../../../core/widgets/licensia_button.dart';
 import '../../../core/widgets/responsive_layout.dart';
 import '../../../core/widgets/section_card.dart';
@@ -21,6 +23,7 @@ class WelcomeScreen extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final layout = ResponsiveLayout.of(context);
     final isWide = layout != DeviceLayout.mobile;
+    final s = AppStrings.of(context);
 
     return Scaffold(
       body: SafeArea(
@@ -70,6 +73,8 @@ class WelcomeScreen extends StatelessWidget {
                         ),
                       ),
                       if (isWide) ...[
+                        const LanguageSwitcher(compact: true),
+                        const SizedBox(width: 10),
                         StatusChip(
                           label: AppConfig.platformLabel,
                           tone: StatusTone.info,
@@ -82,7 +87,7 @@ class WelcomeScreen extends StatelessWidget {
                       TextButton.icon(
                         onPressed: () => context.push(AppRoutes.login),
                         icon: const Icon(Icons.login_rounded, size: 18),
-                        label: const Text('Login'),
+                        label: Text(s.btnLogin),
                       ),
                     ],
                   ),
@@ -118,9 +123,9 @@ class WelcomeScreen extends StatelessWidget {
                             color: Colors.white.withValues(alpha: 0.16),
                             borderRadius: BorderRadius.circular(999),
                           ),
-                          child: const Text(
-                            'LICENSING • COMPLIANCE • LEGAL AWARENESS',
-                            style: TextStyle(
+                          child: Text(
+                            s.welcomeEyebrow,
+                            style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0.9,
@@ -130,7 +135,7 @@ class WelcomeScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          'Know Your Licensing Rights.\nStay Compliant with Confidence.',
+                          s.welcomeHeadline,
                           style: (isWide
                                   ? textTheme.displaySmall
                                   : textTheme.headlineMedium)
@@ -164,7 +169,7 @@ class WelcomeScreen extends StatelessWidget {
                                 foregroundColor: LicensiaTheme.deepBlue,
                               ),
                               icon: const Icon(Icons.rocket_launch_rounded),
-                              label: const Text('Get Started'),
+                              label: Text(s.btnGetStarted),
                             ),
                             OutlinedButton.icon(
                               key: const ValueKey('welcome_login_btn'),
@@ -177,7 +182,7 @@ class WelcomeScreen extends StatelessWidget {
                                 ),
                               ),
                               icon: const Icon(Icons.login_rounded),
-                              label: const Text('Login'),
+                              label: Text(s.btnLogin),
                             ),
                             TextButton.icon(
                               key: const ValueKey('welcome_explore_btn'),
@@ -191,7 +196,7 @@ class WelcomeScreen extends StatelessWidget {
                                 ),
                               ),
                               icon: const Icon(Icons.explore_outlined),
-                              label: const Text('Explore'),
+                              label: Text(s.btnExplore),
                             ),
                           ],
                         ),
@@ -215,7 +220,7 @@ class WelcomeScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          'Why LICENSIA Exists',
+                          s.welcomePurposeTitle,
                           style: textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.w800,
                           ),
@@ -240,7 +245,7 @@ class WelcomeScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Key Benefits',
+                        s.welcomeBenefitsTitle,
                         style: textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.w800,
                         ),
@@ -288,7 +293,7 @@ class WelcomeScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Legal Awareness Objectives',
+                        s.welcomeObjectivesTitle,
                         style: textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.w800,
                         ),

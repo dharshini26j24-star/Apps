@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../config/app_config.dart';
+import '../localization/app_localizations.dart';
 import '../theme/app_theme.dart';
 import 'responsive_layout.dart';
 
@@ -30,33 +31,34 @@ class AdaptiveShell extends StatelessWidget {
 
   final StatefulNavigationShell navigationShell;
 
-  static const List<ShellDestination> destinations = <ShellDestination>[
-    ShellDestination(
-      label: 'Dashboard',
-      icon: Icons.dashboard_outlined,
-      selectedIcon: Icons.dashboard_rounded,
-    ),
-    ShellDestination(
-      label: 'Licenses',
-      icon: Icons.verified_user_outlined,
-      selectedIcon: Icons.verified_user_rounded,
-    ),
-    ShellDestination(
-      label: 'Applications',
-      icon: Icons.assignment_outlined,
-      selectedIcon: Icons.assignment_rounded,
-    ),
-    ShellDestination(
-      label: 'Compliance',
-      icon: Icons.gavel_outlined,
-      selectedIcon: Icons.gavel_rounded,
-    ),
-    ShellDestination(
-      label: 'Settings',
-      icon: Icons.tune_outlined,
-      selectedIcon: Icons.tune_rounded,
-    ),
-  ];
+  static List<ShellDestination> localizedDestinations(AppStrings s) =>
+      <ShellDestination>[
+        ShellDestination(
+          label: s.navDashboard,
+          icon: Icons.dashboard_outlined,
+          selectedIcon: Icons.dashboard_rounded,
+        ),
+        ShellDestination(
+          label: s.navLicenses,
+          icon: Icons.verified_user_outlined,
+          selectedIcon: Icons.verified_user_rounded,
+        ),
+        ShellDestination(
+          label: s.navApplications,
+          icon: Icons.assignment_outlined,
+          selectedIcon: Icons.assignment_rounded,
+        ),
+        ShellDestination(
+          label: s.navCompliance,
+          icon: Icons.gavel_outlined,
+          selectedIcon: Icons.gavel_rounded,
+        ),
+        ShellDestination(
+          label: s.navSettings,
+          icon: Icons.tune_outlined,
+          selectedIcon: Icons.tune_rounded,
+        ),
+      ];
 
   void _onSelect(int index) {
     navigationShell.goBranch(
@@ -69,6 +71,7 @@ class AdaptiveShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final layout = ResponsiveLayout.of(context);
     final colors = Theme.of(context).colorScheme;
+    final items = localizedDestinations(AppStrings.of(context));
 
     if (layout != DeviceLayout.mobile) {
       final isDesktop = layout == DeviceLayout.desktop;
@@ -141,7 +144,7 @@ class AdaptiveShell extends StatelessWidget {
                 ),
               ),
               destinations: [
-                for (final item in destinations)
+                for (final item in items)
                   NavigationRailDestination(
                     icon: Icon(item.icon),
                     selectedIcon: Icon(item.selectedIcon),
@@ -166,7 +169,7 @@ class AdaptiveShell extends StatelessWidget {
         selectedIndex: navigationShell.currentIndex,
         onDestinationSelected: _onSelect,
         destinations: [
-          for (final item in destinations)
+          for (final item in items)
             NavigationDestination(
               icon: Icon(item.icon),
               selectedIcon: Icon(item.selectedIcon),
