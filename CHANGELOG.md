@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [3a634f5] - 2026-12-30 08:05:33 IST
+
+- **Progression**: `92d7e2d` --> `84ea12d` --> `3a634f5`
+- **Old Commit Hash**: `92d7e2d`
+- **New Commit Hash**: `3a634f5`
+- **Timestamp (IST)**: `2026-12-30 08:05:33 IST`
+- **Commit Message**: `feat(recommendations): recommend lessons and practice questions from quiz performance, completed topics, and missed answers`
+
+### Progression Summary
+Added `missedQuestionIds` persistence in `UserProfile` and `AppState` (`recordQuestionOutcomes`), wired automatically into `QuizRunnerScreen` and `AssessmentScreen` so missed questions are tracked and cleared once mastered.
+Built `RecommendationEngine` and `RecommendationsScreen` (`/recommendations`) ranking targeted lessons and practice questions using quiz performance, completed lessons, weak assessment domains, and incorrect answers.
+Added adaptive `/quizzes/recommended_practice` mode and linked Recommendations from Dashboard; `flutter analyze` reported 0 issues and all 29 unit and widget tests pass.
+
+### Keylogger Report
+The newest log, `2026-12-30__08-01-13.log` (under `Common-Template/setup/keylogger/Windows/logs/`), captures the `commit this` confirmation in VS Code followed by Prompt 15 beginning to be typed, continuing from Prompt 14 recorded in `2026-12-30__07-21-30.log`.
+That recorded activity matches this recommendations milestone and commit.
+No files under `setup/` or the keylogger source were modified in this commit.
+
+---
+
 ## [92d7e2d] - 2026-12-30 07:40:18 IST
 
 - **Progression**: `9370154` --> `c54badc` --> `92d7e2d`
