@@ -10,6 +10,7 @@ import '../../../core/widgets/responsive_layout.dart';
 import '../../../core/widgets/section_card.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../profile/data/user_profile.dart';
+import '../../recommendations/data/recommendation_engine.dart';
 import '../data/quiz_bank.dart';
 
 /// Full-page interactive Quiz Runner supporting Multiple-Choice, True/False,
@@ -29,15 +30,33 @@ class QuizRunnerScreen extends StatefulWidget {
 
 class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
   late QuizPack _pack;
+  bool _packLoaded = false;
   int _currentIndex = 0;
   final Map<int, int> _selectedAnswers = <int, int>{};
   bool _completed = false;
   bool _savedToHistory = false;
 
   @override
-  void initState() {
-    super.initState();
-    _pack = QuizBank.byId(widget.quizId);
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_packLoaded) {
+      if (widget.quizId == 'recommended_practice') {
+        final appState = AppStateScope.of(context);
+        final plan = RecommendationEngine.generate(appState.userProfile);
+        _pack = QuizPack(
+          id: 'recommended_practice',
+          title: 'Personalized Practice Quiz',
+          description:
+              'Targeted questions selected from your missed answers and study plan.',
+          difficulty: 'Adaptive',
+          category: 'Recommended',
+          questions: plan.practiceQuestions.map((e) => e.question).toList(),
+        );
+      } else {
+        _pack = QuizBank.byId(widget.quizId);
+      }
+      _packLoaded = true;
+    }
   }
 
   int get _score {
@@ -78,6 +97,20 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
           totalQuestions: _pack.questions.length,
           completedAt: dateStr,
         ),
+      );
+      final missedIds = <String>[];
+      final masteredIds = <String>[];
+      for (var i = 0; i < _pack.questions.length; i++) {
+        final q = _pack.questions[i];
+        if (_selectedAnswers[i] == q.correctIndex) {
+          masteredIds.add(q.id);
+        } else {
+          missedIds.add(q.id);
+        }
+      }
+      await appState.recordQuestionOutcomes(
+        missedIds: missedIds,
+        masteredIds: masteredIds,
       );
     }
   }

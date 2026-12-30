@@ -172,6 +172,7 @@ class UserProfile {
     required this.bookmarks,
     this.preAssessment,
     this.postAssessment,
+    this.missedQuestionIds = const <String>[],
   });
 
   final String name;
@@ -186,6 +187,7 @@ class UserProfile {
   final List<BookmarkItem> bookmarks;
   final AssessmentAttempt? preAssessment;
   final AssessmentAttempt? postAssessment;
+  final List<String> missedQuestionIds;
 
   String get initials {
     final parts = name
@@ -214,6 +216,7 @@ class UserProfile {
     AssessmentAttempt? preAssessment,
     AssessmentAttempt? postAssessment,
     bool clearAssessments = false,
+    List<String>? missedQuestionIds,
   }) {
     return UserProfile(
       name: name ?? this.name,
@@ -230,6 +233,7 @@ class UserProfile {
           clearAssessments ? null : (preAssessment ?? this.preAssessment),
       postAssessment:
           clearAssessments ? null : (postAssessment ?? this.postAssessment),
+      missedQuestionIds: missedQuestionIds ?? this.missedQuestionIds,
     );
   }
 
@@ -246,6 +250,7 @@ class UserProfile {
         'bookmarks': bookmarks.map((e) => e.toJson()).toList(),
         'preAssessment': preAssessment?.toJson(),
         'postAssessment': postAssessment?.toJson(),
+        'missedQuestionIds': missedQuestionIds,
       };
 
   factory UserProfile.fromJson(Map<String, dynamic> json) {
@@ -254,6 +259,7 @@ class UserProfile {
     final rawProgress = json['learningProgress'];
     final rawPre = json['preAssessment'];
     final rawPost = json['postAssessment'];
+    final rawMissed = json['missedQuestionIds'];
 
     return UserProfile(
       name: (json['name'] as String?) ?? 'LICENSIA Member',
@@ -289,6 +295,9 @@ class UserProfile {
       postAssessment: rawPost is Map<String, dynamic>
           ? AssessmentAttempt.fromJson(rawPost)
           : null,
+      missedQuestionIds: rawMissed is List
+          ? rawMissed.whereType<String>().toList()
+          : const <String>[],
     );
   }
 

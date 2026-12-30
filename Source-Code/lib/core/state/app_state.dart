@@ -36,6 +36,7 @@ class AppState extends ChangeNotifier {
   UserProfile get userProfile => _userProfile;
   AssessmentAttempt? get preAssessment => _userProfile.preAssessment;
   AssessmentAttempt? get postAssessment => _userProfile.postAssessment;
+  List<String> get missedQuestionIds => _userProfile.missedQuestionIds;
   AssessmentComparison get assessmentComparison => AssessmentComparison.compute(
         pre: _userProfile.preAssessment,
         post: _userProfile.postAssessment,
@@ -134,6 +135,18 @@ class AppState extends ChangeNotifier {
   Future<void> recordQuizResult(QuizHistoryEntry entry) async {
     final updated = <QuizHistoryEntry>[entry, ..._userProfile.quizHistory];
     _userProfile = _userProfile.copyWith(quizHistory: updated);
+    notifyListeners();
+    await _profileRepository.saveProfile(_userProfile);
+  }
+
+  Future<void> recordQuestionOutcomes({
+    List<String> missedIds = const <String>[],
+    List<String> masteredIds = const <String>[],
+  }) async {
+    final next = Set<String>.from(_userProfile.missedQuestionIds)
+      ..removeAll(masteredIds)
+      ..addAll(missedIds);
+    _userProfile = _userProfile.copyWith(missedQuestionIds: next.toList());
     notifyListeners();
     await _profileRepository.saveProfile(_userProfile);
   }

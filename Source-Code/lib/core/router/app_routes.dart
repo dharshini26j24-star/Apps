@@ -12,6 +12,7 @@ abstract final class AppRoutes {
   static const String quizzes = '/quizzes';
   static const String quizRunner = '/quizzes/:quizId';
   static const String assessment = '/assessment';
+  static const String recommendations = '/recommendations';
   static const String dashboard = '/';
   static const String licenses = '/licenses';
   static const String applications = '/applications';
@@ -31,6 +32,7 @@ abstract final class AppRoutes {
   static const String quizzesName = 'quizzes';
   static const String quizRunnerName = 'quiz-runner';
   static const String assessmentName = 'assessment';
+  static const String recommendationsName = 'recommendations';
   static const String dashboardName = 'dashboard';
   static const String licensesName = 'licenses';
   static const String applicationsName = 'applications';

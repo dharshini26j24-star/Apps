@@ -17,6 +17,7 @@ import '../../features/licenses/presentation/licenses_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/quizzes/presentation/quiz_center_screen.dart';
 import '../../features/quizzes/presentation/quiz_runner_screen.dart';
+import '../../features/recommendations/presentation/recommendations_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/welcome/presentation/welcome_screen.dart';
 import '../widgets/adaptive_shell.dart';
@@ -91,6 +92,11 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.welcome}) {
         path: AppRoutes.assessment,
         name: AppRoutes.assessmentName,
         builder: (context, state) => const AssessmentScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.recommendations,
+        name: AppRoutes.recommendationsName,
+        builder: (context, state) => const RecommendationsScreen(),
       ),
       GoRoute(
         path: AppRoutes.ccDetail,

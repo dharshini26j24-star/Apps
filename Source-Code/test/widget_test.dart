@@ -10,12 +10,94 @@ import 'package:licensia/features/creative_commons/data/cc_license_guides.dart';
 import 'package:licensia/features/learning/data/learning_modules_data.dart';
 import 'package:licensia/features/profile/data/user_profile.dart';
 import 'package:licensia/features/quizzes/data/quiz_bank.dart';
+import 'package:licensia/features/recommendations/data/recommendation_engine.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
+
+  test(
+      'RecommendationEngine adapts lessons and practice questions to missed answers, quiz performance, and completed topics',
+      () {
+    final profile = UserProfile.starter().copyWith(
+      missedQuestionIds: const <String>['q_cr_3'],
+    );
+    final plan = RecommendationEngine.generate(profile);
+
+    expect(plan.missedCount, 1);
+    expect(plan.lessons, isNotEmpty);
+    // q_cr_3 maps directly to les_int_2 (Commercial vs NonCommercial Boundaries)
+    expect(plan.lessons.first.lesson.id, 'les_int_2');
+    expect(plan.lessons.first.priority, RecommendationPriority.high);
+
+    expect(plan.practiceQuestions, isNotEmpty);
+    expect(plan.practiceQuestions.first.question.id, 'q_cr_3');
+    expect(
+      plan.practiceQuestions.first.reason,
+      'Previously answered incorrectly',
+    );
+  });
+
+  testWidgets(
+      'Incorrect quiz answer feeds RecommendationsScreen and launches Personalized Practice Quiz',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final router = createAppRouter(initialLocation: '/quizzes/quiz_cc_mastery');
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(LicensiaApp(router: router));
+    await tester.pumpAndSettle();
+
+    // Answer Q1 (q_cc_1) INCORRECTLY (pick 1 instead of 0), Q2 & Q3 correctly
+    await tester.tap(find.byKey(const ValueKey('runner_option_1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('runner_next_btn')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('runner_option_1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('runner_next_btn')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('runner_option_1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('runner_next_btn')));
+    await tester.pumpAndSettle();
+
+    // Navigate to RecommendationsScreen
+    router.go(AppRoutes.recommendations);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Personalized Recommendations'), findsOneWidget);
+    final listScrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Previously answered incorrectly'),
+      300,
+      scrollable: listScrollable,
+    );
+    expect(find.text('Previously answered incorrectly'), findsOneWidget);
+
+    // Launch Personalized Practice Quiz
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('launch_recommended_quiz_btn')),
+      300,
+      scrollable: listScrollable,
+    );
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('launch_recommended_quiz_btn')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('launch_recommended_quiz_btn')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Personalized Practice Quiz'), findsOneWidget);
   });
 
   test(

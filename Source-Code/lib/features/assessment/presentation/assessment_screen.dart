@@ -57,6 +57,8 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
     // Score across all 4 competency domains
     final domainScores = <String, int>{};
     final domainTotals = <String, int>{};
+    final missedIds = <String>[];
+    final masteredIds = <String>[];
     var totalCorrect = 0;
 
     for (var i = 0; i < questions.length; i++) {
@@ -65,8 +67,10 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
       if (_answers[i] == q.correctIndex) {
         totalCorrect++;
         domainScores[q.domainId] = (domainScores[q.domainId] ?? 0) + 1;
+        masteredIds.add(q.id);
       } else {
         domainScores[q.domainId] = domainScores[q.domainId] ?? 0;
+        missedIds.add(q.id);
       }
     }
 
@@ -85,6 +89,10 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
 
     final appState = AppStateScope.of(context);
     await appState.saveAssessmentAttempt(attempt);
+    await appState.recordQuestionOutcomes(
+      missedIds: missedIds,
+      masteredIds: masteredIds,
+    );
     if (!mounted) return;
     setState(() {
       _activePhase = null;
