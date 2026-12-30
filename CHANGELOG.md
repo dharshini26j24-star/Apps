@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [0d69946] - 2026-12-30 08:30:26 IST
+
+- **Progression**: `440d8dc` --> `fcd723c` --> `0d69946`
+- **Old Commit Hash**: `440d8dc`
+- **New Commit Hash**: `0d69946`
+- **Timestamp (IST)**: `2026-12-30 08:30:26 IST`
+- **Commit Message**: `feat(offline): add offline lesson downloads and automatic Firebase progress and quiz sync`
+
+### Progression Summary
+Added `cloud_firestore` (`5.6.12`) and `connectivity_plus` (`6.1.5`), plus `OfflineLessonStorage` caching bilingual English/Tamil lesson snapshots locally for offline reading.
+Built `CloudSyncService` and wired `AppState` to monitor network connectivity, queue learning progress and quiz results while offline, and automatically push changes to Firestore `users/{uid}` when internet access returns.
+Added per-lesson and batch offline download controls, Offline Only filtering, and sync status panels in `LearningModulesScreen` and `SettingsScreen`; `flutter analyze` reported 0 issues and all 37 tests pass.
+
+### Keylogger Report
+The newest log, `2026-12-30__08-01-13.log` (under `Common-Template/setup/keylogger/Windows/logs/`), records typing Prompt 18 to allow downloading lessons for offline reading and synchronizing learning progress and quiz results with Firebase on reconnect.
+It also shows the `commit this` confirmation followed by Prompt 19 starting to be typed.
+That activity matches this commit; no files under `setup/` or the keylogger source were modified.
+
+---
+
 ## [440d8dc] - 2026-12-30 08:25:53 IST
 
 - **Progression**: `c5e2607` --> `e7e2164` --> `440d8dc`
