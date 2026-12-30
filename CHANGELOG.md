@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [85c7a94] - 2026-12-30 08:51:46 IST
+
+- **Progression**: `0d69946` --> `aae4b85` --> `85c7a94`
+- **Old Commit Hash**: `0d69946`
+- **New Commit Hash**: `85c7a94`
+- **Timestamp (IST)**: `2026-12-30 08:51:46 IST`
+- **Commit Message**: `feat(saved): add license bookmarks, favourite lessons, personal notes, and cross-device sync`
+
+### Progression Summary
+Extended `UserProfile` with `PersonalNote`, `favoriteLessonIds`, and `personalNotes`, and updated `CloudSyncService` and `AppState` to push and pull bookmarks, favourite lessons, and notes via Firebase Firestore with offline queueing for cross-device access.
+Built `SavedLibraryScreen` (`/saved`) with KPI cards, section filter chips, full Personal Study Notes CRUD (`_NoteEditorDialog`), favourite lessons management, one-tap quick-bookmarking for all 6 Creative Commons licenses, and manual cross-device sync.
+Added heart favourite toggles to `LearningModulesScreen`, wired `/saved` into Dashboard quick navigation and `VoiceCommandRouter`, and added unit and widget tests; `flutter analyze` reported 0 issues and all 39 tests pass.
+
+### Keylogger Report
+The newest log, `2026-12-30__08-01-13.log` (under `Common-Template/setup/keylogger/Windows/logs/`), records typing Prompt 19 to allow users to bookmark licences, save favourite lessons, write personal notes, and access saved content across devices.
+It also captures the user's `commit this` confirmation immediately afterward in Visual Studio Code.
+That activity matches this commit; no files under `setup/` or the keylogger source were modified.
+
+---
+
 ## [0d69946] - 2026-12-30 08:30:26 IST
 
 - **Progression**: `440d8dc` --> `fcd723c` --> `0d69946`
