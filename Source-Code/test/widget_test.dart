@@ -1,9 +1,14 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:licensia/app.dart';
 import 'package:licensia/core/localization/app_localizations.dart';
 import 'package:licensia/core/localization/localized_content.dart';
 import 'package:licensia/core/router/app_router.dart';
 import 'package:licensia/core/router/app_routes.dart';
+import 'package:licensia/core/services/cloud_functions_service.dart';
+import 'package:licensia/core/services/firebase_database_service.dart';
+import 'package:licensia/core/services/firebase_storage_service.dart';
 import 'package:licensia/core/services/tts_service.dart';
 import 'package:licensia/core/services/voice_command_router.dart';
 import 'package:licensia/core/state/app_state.dart';
@@ -24,6 +29,182 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
+
+  test(
+      'LicensiaDatabaseService CRUD across all 7 collections, FirebaseStorageService, and CloudFunctionsService work end-to-end',
+      () async {
+    expect(
+      FirestoreCollections.all,
+      <String>[
+        'users',
+        'lessons',
+        'licences',
+        'quizzes',
+        'results',
+        'bookmarks',
+        'learning_progress',
+      ],
+    );
+
+    final db = LicensiaDatabaseService(useFirebaseOverride: false);
+    const uid = 'uid_test_1';
+    final profile = UserProfile.starter(
+      name: 'Karthik Sundaram',
+      email: 'karthik@licensia.org',
+    );
+
+    // 1. users CRUD
+    await db.upsertUser(uid, profile);
+    final loadedUser = await db.getUser(uid);
+    expect(loadedUser?.name, 'Karthik Sundaram');
+
+    // 2-4. lessons, licences, quizzes catalog seed & queries
+    final seeded = await db.seedCatalogCollections();
+    expect(seeded[FirestoreCollections.lessons], 9);
+    expect(seeded[FirestoreCollections.licences], 6);
+    expect(seeded[FirestoreCollections.quizzes], 3);
+    expect((await db.getLessons(level: 'beginner')).length, 3);
+    expect((await db.getLicences()).length, 6);
+    expect((await db.getQuizzes()).length, 3);
+
+    // 5. results CRUD
+    await db.saveResult(
+      userId: uid,
+      entry: const QuizHistoryEntry(
+        id: 'res_1',
+        topicTitle: 'CC Mastery',
+        score: 5,
+        totalQuestions: 5,
+        completedAt: '2026-12-30',
+      ),
+    );
+    expect((await db.getResultsForUser(uid)).length, 1);
+
+    // 6. bookmarks CRUD
+    await db.saveBookmark(
+      userId: uid,
+      bookmark: const BookmarkItem(
+        id: 'bm_cc_by',
+        title: 'CC BY 4.0',
+        category: 'Creative Commons',
+        routePath: '/cc/cc-by',
+        savedAt: '2026-12-30',
+      ),
+    );
+    expect((await db.getBookmarksForUser(uid)).length, 1);
+
+    // 7. learning_progress CRUD
+    await db.saveLearningProgress(
+      userId: uid,
+      progress: profile.learningProgress,
+      favoriteLessonIds: profile.favoriteLessonIds,
+      personalNotes: profile.personalNotes,
+    );
+    final loadedProgress = await db.getLearningProgress(uid);
+    expect(loadedProgress?.completedModules, 4);
+
+    // Verify all 7 collection counts
+    final counts = await db.getCollectionCounts(userId: uid);
+    expect(counts.length, 7);
+    expect(counts[FirestoreCollections.users], 1);
+    expect(counts[FirestoreCollections.learningProgress], 1);
+
+    // Delete operations across collections
+    await db.deleteResult('res_1');
+    expect(await db.getResultsForUser(uid), isEmpty);
+    await db.deleteBookmark(userId: uid, bookmarkId: 'bm_cc_by');
+    expect(await db.getBookmarksForUser(uid), isEmpty);
+    await db.deleteLearningProgress(uid);
+    expect(await db.getLearningProgress(uid), isNull);
+    await db.deleteUser(uid);
+    expect(await db.getUser(uid), isNull);
+
+    // Firebase Storage upload, URL fetch, list, and delete
+    final storageSvc = FirebaseStorageService(useFirebaseOverride: false);
+    final avatar = await storageSvc.uploadProfileAvatar(
+      userId: uid,
+      fileName: 'avatar.png',
+      bytes: Uint8List.fromList(<int>[1, 2, 3, 4]),
+    );
+    expect(avatar.storagePath, 'avatars/$uid/avatar.png');
+    expect(await storageSvc.getDownloadUrl(avatar.storagePath), isNotNull);
+    final exportRec = await storageSvc.uploadUserExport(
+      userId: uid,
+      fileName: 'notes.json',
+      jsonContent: '{"notes":[]}',
+    );
+    expect((await storageSvc.listUserAssets(uid)).length, 2);
+    await storageSvc.deleteAsset(exportRec.storagePath);
+    expect((await storageSvc.listUserAssets(uid)).length, 1);
+
+    // Cloud Functions callable wrappers
+    final fnSvc = CloudFunctionsService(useFirebaseOverride: false);
+    final syncResp = await fnSvc.syncUserProgress(
+      userId: uid,
+      progress: profile.learningProgress,
+    );
+    expect(syncResp['status'], 'synced');
+
+    final report = await fnSvc.computeAssessmentReport(
+      prePercent: 50,
+      postPercent: 85,
+      topicScores: const <String, double>{'CC': 90, 'Copyright': 60},
+    );
+    expect(report['improvementPercent'], 35);
+    expect(report['weakAreas'], contains('Copyright'));
+
+    final reminder = await fnSvc.dispatchStudyReminder(
+      userId: uid,
+      completedModules: 4,
+      totalModules: 9,
+    );
+    expect(reminder['remainingLessons'], 5);
+  });
+
+  testWidgets(
+      'SettingsScreen displays all 7 Firestore collections, seeds DB, and backs up to Firebase Storage',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final router = createAppRouter(initialLocation: AppRoutes.settings);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(LicensiaApp(router: router));
+    await tester.pumpAndSettle();
+
+    final listScrollable = find.byType(Scrollable).first;
+
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('settings_seed_db_btn')),
+      300,
+      scrollable: listScrollable,
+    );
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('settings_seed_db_btn')),
+    );
+    await tester.pumpAndSettle();
+
+    for (final col in FirestoreCollections.all) {
+      expect(find.text(col), findsOneWidget);
+    }
+
+    await tester.tap(find.byKey(const ValueKey('settings_seed_db_btn')));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Synced all 7 Firestore collections'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const ValueKey('settings_storage_backup_btn')));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Saved backup to Firebase Storage'),
+      findsOneWidget,
+    );
   });
 
   test(

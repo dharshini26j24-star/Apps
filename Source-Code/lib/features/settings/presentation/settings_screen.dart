@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/services/firebase_database_service.dart';
 import '../../../core/state/app_state.dart';
 import '../../../core/widgets/animated_fade_slide.dart';
 import '../../../core/widgets/language_switcher.dart';
@@ -436,6 +437,69 @@ class SettingsScreen extends StatelessWidget {
                               onPressed: () =>
                                   appState.clearDownloadedLessons(),
                             ),
+                        ],
+                      ),
+                      const Divider(height: 22),
+                      Text(
+                        'Firebase Stack: Auth • Cloud Firestore (7 Collections) • Storage • Cloud Functions',
+                        style: textTheme.labelLarge,
+                      ),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          for (final col in FirestoreCollections.all)
+                            StatusChip(label: col, tone: StatusTone.info),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        children: [
+                          LicensiaButton(
+                            key: const ValueKey('settings_seed_db_btn'),
+                            label: 'Seed 7 Collections',
+                            icon: Icons.storage_rounded,
+                            variant: LicensiaButtonVariant.secondary,
+                            onPressed: () async {
+                              final counts =
+                                  await appState.seedFirebaseCollections();
+                              if (!context.mounted) return;
+                              final totalDocs = counts.values
+                                  .fold<int>(0, (sum, n) => sum + n);
+                              ScaffoldMessenger.of(context)
+                                ..hideCurrentSnackBar()
+                                ..showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'Synced all ${counts.length} Firestore collections ($totalDocs documents).',
+                                    ),
+                                  ),
+                                );
+                            },
+                          ),
+                          LicensiaButton(
+                            key: const ValueKey('settings_storage_backup_btn'),
+                            label: 'Backup to Storage',
+                            icon: Icons.cloud_upload_outlined,
+                            variant: LicensiaButtonVariant.outline,
+                            onPressed: () async {
+                              final asset = await appState
+                                  .exportProfileBackupToStorage();
+                              if (!context.mounted) return;
+                              ScaffoldMessenger.of(context)
+                                ..hideCurrentSnackBar()
+                                ..showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'Saved backup to Firebase Storage (${asset.storagePath}).',
+                                    ),
+                                  ),
+                                );
+                            },
+                          ),
                         ],
                       ),
                     ],

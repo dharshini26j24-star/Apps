@@ -1,0 +1,47 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
+    // User profile avatars (max 5 MB, image MIME types only)
+    match /avatars/{userId}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isOwner(userId)
+          && request.resource.size < 5 * 1024 * 1024
+          && request.resource.contentType.matches('image/.*');
+      allow delete: if isOwner(userId) || isAdmin();
+    }
+
+    // Curated lesson attachments & downloadable study packs (max 20 MB)
+    match /lesson_assets/{lessonId}/{fileName} {
+      allow read: if true;
+      allow write, delete: if isAdmin()
+          && (request.resource == null || request.resource.size < 20 * 1024 * 1024);
+    }
+
+    // User-owned personal note exports & offline backups (max 10 MB)
+    match /user_exports/{userId}/{fileName} {
+      allow read, delete: if isOwner(userId) || isAdmin();
+      allow write: if isOwner(userId)
+          && request.resource.size < 10 * 1024 * 1024
+          && request.resource.contentType.matches('(application/json|text/plain|application/pdf)');
+    }
+
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

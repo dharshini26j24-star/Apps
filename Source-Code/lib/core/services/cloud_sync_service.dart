@@ -5,6 +5,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 
 import '../../features/auth/data/firebase_initializer.dart';
 import '../../features/profile/data/user_profile.dart';
+import 'firebase_database_service.dart';
 import 'local_storage_service.dart';
 
 /// Live synchronization status between offline local storage and Firebase.
@@ -53,12 +54,19 @@ class SyncStatus {
 class CloudSyncService {
   CloudSyncService({
     LocalStorageService? storage,
+    LicensiaDatabaseService? database,
     this.useFirebaseOverride,
-  }) : _storage = storage ?? LocalStorageService();
+  })  : _storage = storage ?? LocalStorageService(),
+        _database = database ??
+            LicensiaDatabaseService(
+              storage: storage,
+              useFirebaseOverride: useFirebaseOverride,
+            );
 
   static const String _syncMetaKey = 'licensia_sync_meta';
 
   final LocalStorageService _storage;
+  final LicensiaDatabaseService _database;
   final bool? useFirebaseOverride;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
 
@@ -101,8 +109,9 @@ class CloudSyncService {
     });
   }
 
-  /// Pushes learning progress, quiz history, assessments, and offline lesson
-  /// metadata to Cloud Firestore when online and Firebase is initialized.
+  /// Pushes user profile, learning progress, quiz results, and bookmarks
+  /// across the normalized Firestore collections (`users`, `learning_progress`,
+  /// `results`, `bookmarks`) when online.
   Future<String> pushToFirebase({
     required String userId,
     required UserProfile profile,
@@ -113,21 +122,27 @@ class CloudSyncService {
         '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} '
         '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
 
+    await _database.upsertUser(userId, profile);
+    await _database.saveLearningProgress(
+      userId: userId,
+      progress: profile.learningProgress,
+      favoriteLessonIds: profile.favoriteLessonIds,
+      personalNotes: profile.personalNotes,
+    );
+    for (final entry in profile.quizHistory) {
+      await _database.saveResult(userId: userId, entry: entry);
+    }
+    for (final bookmark in profile.bookmarks) {
+      await _database.saveBookmark(userId: userId, bookmark: bookmark);
+    }
+
     if (isUsingFirebase) {
-      final doc = FirebaseFirestore.instance.collection('users').doc(userId);
+      final doc = FirebaseFirestore.instance
+          .collection(FirestoreCollections.users)
+          .doc(userId);
       await doc.set(
         <String, dynamic>{
-          'learningProgress': profile.learningProgress.toJson(),
-          'quizHistory': profile.quizHistory.map((e) => e.toJson()).toList(),
-          'bookmarks': profile.bookmarks.map((e) => e.toJson()).toList(),
-          'favoriteLessonIds': profile.favoriteLessonIds,
-          'personalNotes':
-              profile.personalNotes.map((e) => e.toJson()).toList(),
-          'preAssessment': profile.preAssessment?.toJson(),
-          'postAssessment': profile.postAssessment?.toJson(),
-          'missedQuestionIds': profile.missedQuestionIds,
           'downloadedLessonIds': downloadedLessonIds,
-          'preferredLanguage': profile.preferredLanguage,
           'updatedAt': stamp,
         },
         SetOptions(merge: true),

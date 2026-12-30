@@ -9,7 +9,10 @@ import '../../features/notifications/data/notification_settings.dart';
 import '../../features/profile/data/profile_repository.dart';
 import '../../features/profile/data/user_profile.dart';
 import '../localization/app_localizations.dart';
+import '../services/cloud_functions_service.dart';
 import '../services/cloud_sync_service.dart';
+import '../services/firebase_database_service.dart';
+import '../services/firebase_storage_service.dart';
 import '../services/local_storage_service.dart';
 import '../services/tts_service.dart';
 
@@ -22,12 +25,20 @@ class AppState extends ChangeNotifier {
     ProfileRepository? profileRepository,
     OfflineLessonStorage? offlineLessonStorage,
     CloudSyncService? cloudSyncService,
+    LicensiaDatabaseService? databaseService,
+    FirebaseStorageService? storageService,
+    CloudFunctionsService? functionsService,
   })  : _storage = storage ?? LocalStorageService(),
         _authService = authService ?? AuthService(storage: storage),
         _profileRepository =
             profileRepository ?? ProfileRepository(storage: storage),
         _offlineLessonStorage =
             offlineLessonStorage ?? OfflineLessonStorage(storage: storage),
+        _databaseService =
+            databaseService ?? LicensiaDatabaseService(storage: storage),
+        _storageService =
+            storageService ?? FirebaseStorageService(storage: storage),
+        _functionsService = functionsService ?? CloudFunctionsService(),
         _cloudSyncService =
             cloudSyncService ?? CloudSyncService(storage: storage);
 
@@ -35,6 +46,9 @@ class AppState extends ChangeNotifier {
   final AuthService _authService;
   final ProfileRepository _profileRepository;
   final OfflineLessonStorage _offlineLessonStorage;
+  final LicensiaDatabaseService _databaseService;
+  final FirebaseStorageService _storageService;
+  final CloudFunctionsService _functionsService;
   final CloudSyncService _cloudSyncService;
 
   ThemeMode _themeMode = ThemeMode.system;
@@ -100,6 +114,9 @@ class AppState extends ChangeNotifier {
   bool get isGuest => _currentUser?.isGuest ?? false;
   bool get isEmailVerified => _currentUser?.emailVerified ?? false;
   bool get isUsingFirebase => _authService.isUsingFirebase;
+  LicensiaDatabaseService get databaseService => _databaseService;
+  FirebaseStorageService get storageService => _storageService;
+  CloudFunctionsService get functionsService => _functionsService;
   String get authProviderLabel =>
       isUsingFirebase ? 'Firebase Auth' : 'Firebase Ready (Offline Mode)';
   bool get isInitialized => _initialized;
@@ -496,6 +513,40 @@ class AppState extends ChangeNotifier {
       notifyListeners();
       return false;
     }
+  }
+
+  Future<Map<String, int>> seedFirebaseCollections() async {
+    final uid = _currentUser?.uid ?? 'local_member';
+    await _databaseService.seedCatalogCollections();
+    await _databaseService.upsertUser(uid, _userProfile);
+    await _databaseService.saveLearningProgress(
+      userId: uid,
+      progress: _userProfile.learningProgress,
+      favoriteLessonIds: _userProfile.favoriteLessonIds,
+      personalNotes: _userProfile.personalNotes,
+    );
+    for (final entry in _userProfile.quizHistory) {
+      await _databaseService.saveResult(userId: uid, entry: entry);
+    }
+    for (final bookmark in _userProfile.bookmarks) {
+      await _databaseService.saveBookmark(userId: uid, bookmark: bookmark);
+    }
+    await _functionsService.syncUserProgress(
+      userId: uid,
+      progress: _userProfile.learningProgress,
+      favoriteLessonIds: _userProfile.favoriteLessonIds,
+    );
+    return _databaseService.getCollectionCounts(userId: uid);
+  }
+
+  Future<StoredAssetRecord> exportProfileBackupToStorage() async {
+    final uid = _currentUser?.uid ?? 'local_member';
+    final jsonText = _userProfile.toJson().toString();
+    return _storageService.uploadUserExport(
+      userId: uid,
+      fileName: 'licensia_backup_$uid.json',
+      jsonContent: jsonText,
+    );
   }
 
   @override
