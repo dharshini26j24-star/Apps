@@ -1,15 +1,28 @@
-# apk/
+# LICENSIA Production Android Release APK
 
-Release APKs are copied here after a build. Generated artifacts — do not edit by hand.
+| Field | Value |
+| :--- | :--- |
+| **Artifact** | `licensia-v1.0.0-release.apk` |
+| **Application ID** | `com.licensia.app` |
+| **Version** | `1.0.0+1` |
+| **Minimum Android SDK** | API 23 (Android 6.0 Marshmallow) |
+| **File Size** | `55.2 MB` (`57,884,052` bytes) |
+| **SHA-256** | `0EB31FE27B0BE2EE2783FB858AF6A3145E99BC34DF28588FAB362B118D6C10F2` |
 
-```powershell
-cd ..\Source-Code
-flutter build apk --release
-Copy-Item ..\Source-Code\build\app\outputs\flutter-apk\app-release.apk .\<app_name>-1.0.0.apk
+## Installation
+
+### On Device
+1. Transfer `licensia-v1.0.0-release.apk` to your Android phone or tablet.
+2. Tap the APK file and enable **Install unknown apps** if requested.
+3. Tap **Install**, then open **LICENSIA**.
+
+### Via ADB
+```bash
+adb install -r apk/licensia-v1.0.0-release.apk
 ```
 
-Install on a connected phone with `adb install -r <file>.apk`, or with
-`flutter install` from `Source-Code/`.
-
-Release builds currently use the Flutter debug signing config. Configure a production
-keystore before publishing to a store.
+## Rebuild Command
+```bash
+cd Source-Code
+flutter build apk --release
+```

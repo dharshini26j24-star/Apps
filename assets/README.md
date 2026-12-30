@@ -1,9 +1,9 @@
-# assets/
+# LICENSIA Visual Assets & Production Screenshots
 
-Screenshots and marketing images for the app.
+Live screenshots captured from the production Flutter Web Portal (`Source-Code/build/web`) at `1280×820`:
 
-- `screenshots/` — app screenshots used in `README.md`, changelog entries and store listings.
-  Name them in display order, e.g. `01-dashboard.png`, `02-list.png`, `03-form.png`.
-
-This folder is for documentation only. If the Flutter app needs bundled images, put those in
-`Source-Code/assets/` and register them in `Source-Code/pubspec.yaml` under `flutter: assets:`.
+- [`01-welcome.png`](screenshots/01-welcome.png) — Welcome & Legal Awareness Introduction (`/welcome`)
+- [`02-learning-modules.png`](screenshots/02-learning-modules.png) — Structured Learning Modules & Adaptive Navigation (`/compliance`)
+- [`03-cc-compare.png`](screenshots/03-cc-compare.png) — Interactive 6-License Creative Commons Comparison Table (`/cc-compare`)
+- [`04-reports.png`](screenshots/04-reports.png) — Learner Progress Reports, Improvement Line Chart & Topic-Wise Performance (`/reports`)
+- [`05-admin-portal.png`](screenshots/05-admin-portal.png) — Separate Role-Based Access Control Administrator Portal (`/admin`)
