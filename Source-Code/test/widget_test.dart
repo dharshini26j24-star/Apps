@@ -25,12 +25,97 @@ import 'package:licensia/features/notifications/data/notification_settings.dart'
 import 'package:licensia/features/profile/data/user_profile.dart';
 import 'package:licensia/features/quizzes/data/quiz_bank.dart';
 import 'package:licensia/features/recommendations/data/recommendation_engine.dart';
+import 'package:licensia/features/reports/data/progress_report_engine.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
+
+  test(
+      'ProgressReportEngine computes learner progress reports, improvement charts, topic metrics, and admin analytics',
+      () async {
+    final profile = UserProfile.starter(
+      name: 'Divya Krishnan',
+      email: 'divya@licensia.org',
+    );
+    final report = ProgressReportEngine.buildLearnerReport(profile);
+    expect(report.completedLessons, 4);
+    expect(report.totalLessons, 9);
+    expect(report.learningHours, 3.5);
+    expect(report.averageQuizScorePercent, 80);
+    expect(report.bestQuizScorePercent, 100);
+    expect(report.topicMetrics.length, 5);
+    expect(report.trendPoints.length, greaterThanOrEqualTo(2));
+
+    final exportedJson = ProgressReportEngine.exportLearnerReportJson(report);
+    expect(exportedJson, contains('"averageQuizScorePercent": 80'));
+
+    final state = AppState();
+    await state.initialize();
+    final adminAnalytics = ProgressReportEngine.buildAdminAnalytics(
+      workspace: state.adminWorkspace,
+      currentLearner: profile,
+    );
+    expect(adminAnalytics.totalUsers, 3);
+    expect(adminAnalytics.activeRatePercent, 100);
+    expect(adminAnalytics.cohortTopicMetrics.length, 5);
+    expect(adminAnalytics.engagementTrend.length, 5);
+    expect(adminAnalytics.roleBreakdown['Administrator'], 1);
+
+    expect(
+      VoiceCommandRouter.resolveCommand('show progress reports')?.routePath,
+      AppRoutes.reports,
+    );
+    state.dispose();
+  });
+
+  testWidgets(
+      'ProgressReportsScreen renders charts, topic performance & export, and AdminDashboardScreen renders Admin Analytics tab',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final router = createAppRouter(initialLocation: AppRoutes.reports);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(LicensiaApp(router: router));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Learning Progress Report'), findsOneWidget);
+    expect(find.text('Improvement Chart'), findsOneWidget);
+    expect(find.text('Topic-Wise Performance'), findsOneWidget);
+    expect(find.text('Copyright & Ownership'), findsOneWidget);
+    expect(find.text('3.5 hrs'), findsOneWidget);
+    expect(find.text('80%'), findsWidgets);
+
+    await tester.tap(find.byKey(const ValueKey('reports_export_btn')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Progress report exported'), findsOneWidget);
+
+    // Open Admin Analytics via Administrator Dashboard
+    router.go(AppRoutes.admin);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('admin_email_field')),
+      'admin@licensia.org',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('admin_passcode_field')),
+      'Admin@Licensia2026',
+    );
+    await tester.tap(find.byKey(const ValueKey('admin_unlock_btn')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('admin_tab_analytics')));
+    await tester.pumpAndSettle();
+    expect(find.text('Cohort Mastery & Engagement Trend'), findsOneWidget);
+    expect(find.text('Platform Topic-Wise Performance'), findsOneWidget);
+    expect(find.text('Active Users Rate'), findsOneWidget);
   });
 
   test(

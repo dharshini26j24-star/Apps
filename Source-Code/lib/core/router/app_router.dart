@@ -21,6 +21,7 @@ import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/quizzes/presentation/quiz_center_screen.dart';
 import '../../features/quizzes/presentation/quiz_runner_screen.dart';
 import '../../features/recommendations/presentation/recommendations_screen.dart';
+import '../../features/reports/presentation/progress_reports_screen.dart';
 import '../../features/saved/presentation/saved_library_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/welcome/presentation/welcome_screen.dart';
@@ -121,6 +122,11 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.welcome}) {
         path: AppRoutes.admin,
         name: AppRoutes.adminName,
         builder: (context, state) => const AdminDashboardScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.reports,
+        name: AppRoutes.reportsName,
+        builder: (context, state) => const ProgressReportsScreen(),
       ),
       GoRoute(
         path: AppRoutes.ccDetail,

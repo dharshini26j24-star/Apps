@@ -11,6 +11,8 @@ import '../../../core/widgets/section_card.dart';
 import '../../../core/widgets/stat_metric_card.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../auth/data/auth_user.dart';
+import '../../reports/data/progress_report_engine.dart';
+import '../../reports/presentation/progress_charts.dart';
 import '../data/admin_models.dart';
 
 /// Separate, role-protected Administrator Dashboard (`/admin`).
@@ -332,6 +334,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       ('licences', 'Licences'),
                       ('materials', 'Learning Materials'),
                       ('quizzes', 'Quiz Questions'),
+                      ('analytics', 'Admin Analytics'),
                       ('audit', 'Audit Log'),
                     ])
                       ChoiceChip(
@@ -354,6 +357,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   _buildMaterialsSection(appState, ws),
                 if (_selectedTab == 'quizzes')
                   _buildQuizzesSection(appState, ws),
+                if (_selectedTab == 'analytics')
+                  _buildAnalyticsSection(appState, ws),
                 if (_selectedTab == 'audit') _buildAuditSection(ws),
               ],
             ),
@@ -865,6 +870,131 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           ],
         ],
       ),
+    );
+  }
+
+  Widget _buildAnalyticsSection(AppState appState, AdminWorkspaceState ws) {
+    final analytics = ProgressReportEngine.buildAdminAnalytics(
+      workspace: ws,
+      currentLearner: appState.userProfile,
+    );
+    final textTheme = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ResponsiveGrid(
+          mobileColumns: 1,
+          tabletColumns: 2,
+          desktopColumns: 4,
+          children: [
+            StatMetricCard(
+              label: 'Active Users Rate',
+              value: '${analytics.activeRatePercent}%',
+              subtitle:
+                  '${analytics.activeUsers}/${analytics.totalUsers} accounts active',
+              icon: Icons.verified_user_outlined,
+              badgeLabel: 'Healthy',
+              badgeTone: StatusTone.success,
+            ),
+            StatMetricCard(
+              label: 'Avg Lessons / Learner',
+              value: '${analytics.avgLessonsCompleted}',
+              subtitle: '${analytics.publishedLessons} published lessons',
+              icon: Icons.menu_book_outlined,
+              badgeLabel: 'Engagement',
+              badgeTone: StatusTone.info,
+            ),
+            StatMetricCard(
+              label: 'Platform Quiz Avg',
+              value: '${analytics.platformAvgQuizPercent}%',
+              subtitle: '${analytics.totalQuizQuestions} active questions',
+              icon: Icons.assessment_outlined,
+              badgeLabel: 'Cohort',
+              badgeTone: StatusTone.success,
+            ),
+            StatMetricCard(
+              label: 'Avg Improvement',
+              value: '+${analytics.avgImprovementPercent}%',
+              subtitle: 'Pre vs Post assessment gain',
+              icon: Icons.trending_up_rounded,
+              badgeLabel: 'Impact',
+              badgeTone: StatusTone.success,
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        ResponsiveGrid(
+          mobileColumns: 1,
+          tabletColumns: 1,
+          desktopColumns: 2,
+          children: [
+            SectionCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.show_chart_rounded, color: colors.primary),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Cohort Mastery & Engagement Trend',
+                          style: textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  ImprovementLineChart(points: analytics.engagementTrend),
+                  const Divider(height: 22),
+                  Text('Role Distribution', style: textTheme.labelLarge),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final entry in analytics.roleBreakdown.entries)
+                        StatusChip(
+                          label: '${entry.key}: ${entry.value}',
+                          tone: StatusTone.info,
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            SectionCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.bar_chart_rounded, color: colors.primary),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Platform Topic-Wise Performance',
+                          style: textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  TopicPerformanceBarChart(
+                    metrics: analytics.cohortTopicMetrics,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 

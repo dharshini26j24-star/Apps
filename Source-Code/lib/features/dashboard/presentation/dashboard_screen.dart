@@ -744,6 +744,14 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
                                     context.push(AppRoutes.notifications),
                               ),
                               LicensiaButton(
+                                key: const ValueKey('dashboard_reports_btn'),
+                                label: 'Progress Reports',
+                                icon: Icons.insights_rounded,
+                                variant: LicensiaButtonVariant.secondary,
+                                onPressed: () =>
+                                    context.push(AppRoutes.reports),
+                              ),
+                              LicensiaButton(
                                 label: s.btnMyProfile,
                                 icon: Icons.person_outline_rounded,
                                 variant: LicensiaButtonVariant.outline,
