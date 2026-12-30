@@ -157,6 +157,56 @@ class BookmarkItem {
   }
 }
 
+/// Personal study note authored by the user and synced across devices.
+class PersonalNote {
+  const PersonalNote({
+    required this.id,
+    required this.title,
+    required this.body,
+    required this.linkedTopic,
+    required this.updatedAt,
+  });
+
+  final String id;
+  final String title;
+  final String body;
+  final String linkedTopic;
+  final String updatedAt;
+
+  PersonalNote copyWith({
+    String? title,
+    String? body,
+    String? linkedTopic,
+    String? updatedAt,
+  }) {
+    return PersonalNote(
+      id: id,
+      title: title ?? this.title,
+      body: body ?? this.body,
+      linkedTopic: linkedTopic ?? this.linkedTopic,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'id': id,
+        'title': title,
+        'body': body,
+        'linkedTopic': linkedTopic,
+        'updatedAt': updatedAt,
+      };
+
+  factory PersonalNote.fromJson(Map<String, dynamic> json) {
+    return PersonalNote(
+      id: (json['id'] as String?) ?? '',
+      title: (json['title'] as String?) ?? '',
+      body: (json['body'] as String?) ?? '',
+      linkedTopic: (json['linkedTopic'] as String?) ?? 'General',
+      updatedAt: (json['updatedAt'] as String?) ?? '',
+    );
+  }
+}
+
 /// Complete LICENSIA user profile model persisted offline-first.
 class UserProfile {
   const UserProfile({
@@ -173,6 +223,8 @@ class UserProfile {
     this.preAssessment,
     this.postAssessment,
     this.missedQuestionIds = const <String>[],
+    this.favoriteLessonIds = const <String>[],
+    this.personalNotes = const <PersonalNote>[],
   });
 
   final String name;
@@ -188,6 +240,8 @@ class UserProfile {
   final AssessmentAttempt? preAssessment;
   final AssessmentAttempt? postAssessment;
   final List<String> missedQuestionIds;
+  final List<String> favoriteLessonIds;
+  final List<PersonalNote> personalNotes;
 
   String get initials {
     final parts = name
@@ -217,6 +271,8 @@ class UserProfile {
     AssessmentAttempt? postAssessment,
     bool clearAssessments = false,
     List<String>? missedQuestionIds,
+    List<String>? favoriteLessonIds,
+    List<PersonalNote>? personalNotes,
   }) {
     return UserProfile(
       name: name ?? this.name,
@@ -234,6 +290,8 @@ class UserProfile {
       postAssessment:
           clearAssessments ? null : (postAssessment ?? this.postAssessment),
       missedQuestionIds: missedQuestionIds ?? this.missedQuestionIds,
+      favoriteLessonIds: favoriteLessonIds ?? this.favoriteLessonIds,
+      personalNotes: personalNotes ?? this.personalNotes,
     );
   }
 
@@ -251,6 +309,8 @@ class UserProfile {
         'preAssessment': preAssessment?.toJson(),
         'postAssessment': postAssessment?.toJson(),
         'missedQuestionIds': missedQuestionIds,
+        'favoriteLessonIds': favoriteLessonIds,
+        'personalNotes': personalNotes.map((e) => e.toJson()).toList(),
       };
 
   factory UserProfile.fromJson(Map<String, dynamic> json) {
@@ -260,6 +320,8 @@ class UserProfile {
     final rawPre = json['preAssessment'];
     final rawPost = json['postAssessment'];
     final rawMissed = json['missedQuestionIds'];
+    final rawFavorites = json['favoriteLessonIds'];
+    final rawNotes = json['personalNotes'];
 
     return UserProfile(
       name: (json['name'] as String?) ?? 'LICENSIA Member',
@@ -298,6 +360,15 @@ class UserProfile {
       missedQuestionIds: rawMissed is List
           ? rawMissed.whereType<String>().toList()
           : const <String>[],
+      favoriteLessonIds: rawFavorites is List
+          ? rawFavorites.whereType<String>().toList()
+          : const <String>[],
+      personalNotes: rawNotes is List
+          ? rawNotes
+              .whereType<Map<String, dynamic>>()
+              .map(PersonalNote.fromJson)
+              .toList()
+          : const <PersonalNote>[],
     );
   }
 
@@ -368,6 +439,17 @@ class UserProfile {
           category: 'Applications',
           routePath: '/applications',
           savedAt: '2026-12-26',
+        ),
+      ],
+      favoriteLessonIds: const <String>['les_beg_2'],
+      personalNotes: const <PersonalNote>[
+        PersonalNote(
+          id: 'note_starter_1',
+          title: 'TASL Attribution Reminder',
+          body:
+              'Always include Title, Author, Source URL, License link, and note any edits when reusing CC 4.0 assets.',
+          linkedTopic: 'CC BY 4.0',
+          updatedAt: '2026-12-30',
         ),
       ],
     );

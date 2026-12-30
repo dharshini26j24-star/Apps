@@ -74,6 +74,10 @@ class AppState extends ChangeNotifier {
   AssessmentAttempt? get preAssessment => _userProfile.preAssessment;
   AssessmentAttempt? get postAssessment => _userProfile.postAssessment;
   List<String> get missedQuestionIds => _userProfile.missedQuestionIds;
+  List<String> get favoriteLessonIds => _userProfile.favoriteLessonIds;
+  List<PersonalNote> get personalNotes => _userProfile.personalNotes;
+  bool isFavoriteLesson(String lessonId) =>
+      _userProfile.favoriteLessonIds.contains(lessonId);
   AssessmentComparison get assessmentComparison => AssessmentComparison.compute(
         pre: _userProfile.preAssessment,
         post: _userProfile.postAssessment,
@@ -221,6 +225,7 @@ class AppState extends ChangeNotifier {
     _userProfile = _userProfile.copyWith(bookmarks: updated);
     notifyListeners();
     await _profileRepository.saveProfile(_userProfile);
+    await _queueOrSyncChange();
   }
 
   Future<void> removeBookmark(String id) async {
@@ -229,6 +234,73 @@ class AppState extends ChangeNotifier {
     _userProfile = _userProfile.copyWith(bookmarks: updated);
     notifyListeners();
     await _profileRepository.saveProfile(_userProfile);
+    await _queueOrSyncChange();
+  }
+
+  Future<void> toggleFavoriteLesson(String lessonId) async {
+    final ids = List<String>.from(_userProfile.favoriteLessonIds);
+    if (ids.contains(lessonId)) {
+      ids.remove(lessonId);
+    } else {
+      ids.insert(0, lessonId);
+    }
+    _userProfile = _userProfile.copyWith(favoriteLessonIds: ids);
+    notifyListeners();
+    await _profileRepository.saveProfile(_userProfile);
+    await _queueOrSyncChange();
+  }
+
+  Future<void> savePersonalNote({
+    String? id,
+    required String title,
+    required String body,
+    required String linkedTopic,
+  }) async {
+    final cleanTitle = title.trim();
+    final cleanBody = body.trim();
+    if (cleanTitle.isEmpty || cleanBody.isEmpty) return;
+
+    final now = DateTime.now();
+    final stamp =
+        '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    final notes = List<PersonalNote>.from(_userProfile.personalNotes);
+
+    if (id != null) {
+      final index = notes.indexWhere((n) => n.id == id);
+      if (index >= 0) {
+        notes[index] = notes[index].copyWith(
+          title: cleanTitle,
+          body: cleanBody,
+          linkedTopic: linkedTopic.trim().isEmpty ? 'General' : linkedTopic.trim(),
+          updatedAt: stamp,
+        );
+      }
+    } else {
+      notes.insert(
+        0,
+        PersonalNote(
+          id: 'note_${now.millisecondsSinceEpoch}',
+          title: cleanTitle,
+          body: cleanBody,
+          linkedTopic: linkedTopic.trim().isEmpty ? 'General' : linkedTopic.trim(),
+          updatedAt: stamp,
+        ),
+      );
+    }
+
+    _userProfile = _userProfile.copyWith(personalNotes: notes);
+    notifyListeners();
+    await _profileRepository.saveProfile(_userProfile);
+    await _queueOrSyncChange();
+  }
+
+  Future<void> deletePersonalNote(String id) async {
+    final notes =
+        _userProfile.personalNotes.where((n) => n.id != id).toList();
+    _userProfile = _userProfile.copyWith(personalNotes: notes);
+    notifyListeners();
+    await _profileRepository.saveProfile(_userProfile);
+    await _queueOrSyncChange();
   }
 
   Future<void> recordQuizResult(QuizHistoryEntry entry) async {

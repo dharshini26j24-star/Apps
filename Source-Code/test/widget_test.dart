@@ -26,6 +26,144 @@ void main() {
   });
 
   test(
+      'UserProfile & AppState manage license bookmarks, favourite lessons, personal notes, and cross-device sync',
+      () async {
+    final starter = UserProfile.starter(
+      name: 'Meera Krishnan',
+      email: 'meera@licensia.org',
+    );
+    final roundTrip = UserProfile.fromJson(starter.toJson());
+    expect(roundTrip.favoriteLessonIds, contains('les_beg_2'));
+    expect(roundTrip.personalNotes, isNotEmpty);
+    expect(roundTrip.personalNotes.first.id, 'note_starter_1');
+
+    final state = AppState();
+    await state.initialize();
+
+    // Toggle favourite lesson
+    expect(state.isFavoriteLesson('les_beg_1'), isFalse);
+    await state.toggleFavoriteLesson('les_beg_1');
+    expect(state.isFavoriteLesson('les_beg_1'), isTrue);
+
+    // Create, edit, and delete a personal note
+    await state.savePersonalNote(
+      title: 'CC BY-SA Translation Rule',
+      body: 'Translated works must keep CC BY-SA 4.0 license.',
+      linkedTopic: 'CC BY-SA',
+    );
+    final created = state.personalNotes.first;
+    expect(created.title, 'CC BY-SA Translation Rule');
+
+    await state.savePersonalNote(
+      id: created.id,
+      title: 'CC BY-SA ShareAlike Rule',
+      body: 'Updated ShareAlike reminder.',
+      linkedTopic: 'CC BY-SA 4.0',
+    );
+    expect(state.personalNotes.first.title, 'CC BY-SA ShareAlike Rule');
+
+    await state.deletePersonalNote(created.id);
+    expect(
+      state.personalNotes.any((n) => n.id == created.id),
+      isFalse,
+    );
+
+    // Quick-bookmark a license and verify sync ran
+    await state.toggleBookmark(
+      const BookmarkItem(
+        id: 'cc_cc-by',
+        title: 'CC BY — Attribution',
+        category: 'Creative Commons',
+        routePath: '/cc/cc-by',
+        savedAt: '2026-12-30',
+      ),
+    );
+    expect(state.isBookmarked('cc_cc-by'), isTrue);
+    expect(state.syncStatus.lastSyncedAt, isNotNull);
+
+    // Voice routing resolves saved content & notes
+    expect(
+      VoiceCommandRouter.resolveCommand('saved notes')?.routePath,
+      AppRoutes.saved,
+    );
+    state.dispose();
+  });
+
+  testWidgets(
+      'SavedLibraryScreen bookmarks licenses, manages favourite lessons & personal notes, and syncs across devices',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final router = createAppRouter(initialLocation: AppRoutes.saved);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(LicensiaApp(router: router));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Saved Content & Personal Notes'), findsOneWidget);
+    expect(find.text('Personal Study Notes'), findsOneWidget);
+    expect(find.text('Favourite Lessons'), findsWidgets);
+
+    // Create a new personal note
+    await tester.tap(find.byKey(const ValueKey('add_note_btn')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const ValueKey('note_title_field')),
+      'TASL Checklist Reminder',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('note_topic_field')),
+      'CC BY 4.0',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('note_body_field')),
+      'Always credit Title, Author, Source, and License link.',
+    );
+    await tester.tap(find.byKey(const ValueKey('save_note_btn')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('TASL Checklist Reminder'), findsOneWidget);
+
+    // Delete starter note
+    await tester.tap(find.byKey(const ValueKey('delete_note_note_starter_1')));
+    await tester.pumpAndSettle();
+
+    // Quick-bookmark CC BY license
+    final listScrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('quick_bm_cc-by')),
+      300,
+      scrollable: listScrollable,
+    );
+    await tester.ensureVisible(find.byKey(const ValueKey('quick_bm_cc-by')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('quick_bm_cc-by')));
+    await tester.pumpAndSettle();
+    expect(find.text('CC BY — Attribution'), findsOneWidget);
+
+    // Sync across devices
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('saved_sync_btn')),
+      -300,
+      scrollable: listScrollable,
+    );
+    await tester.ensureVisible(find.byKey(const ValueKey('saved_sync_btn')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('saved_sync_btn')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Bookmarks, favourite lessons, and notes synced across devices.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  test(
       'AppState downloads lessons offline, queues progress & quiz results offline, and auto-syncs on reconnect',
       () async {
     final state = AppState();

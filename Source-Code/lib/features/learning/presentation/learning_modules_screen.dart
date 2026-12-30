@@ -573,9 +573,12 @@ class _LearningModulesScreenState extends State<LearningModulesScreen> {
                               completed: appState.isLessonCompleted(lesson.id),
                               downloaded:
                                   appState.isLessonDownloaded(lesson.id),
+                              favorite: appState.isFavoriteLesson(lesson.id),
                               onToggleComplete: () =>
                                   _toggleLessonWithNotification(lesson),
                               onToggleDownload: () => _toggleDownload(lesson),
+                              onToggleFavorite: () =>
+                                  appState.toggleFavoriteLesson(lesson.id),
                               onOpenLesson: () => _openLessonReader(lesson),
                             ),
                         ],
@@ -602,8 +605,10 @@ class _LessonCard extends StatelessWidget {
     required this.levelTone,
     required this.completed,
     required this.downloaded,
+    required this.favorite,
     required this.onToggleComplete,
     required this.onToggleDownload,
+    required this.onToggleFavorite,
     required this.onOpenLesson,
   });
 
@@ -614,8 +619,10 @@ class _LessonCard extends StatelessWidget {
   final StatusTone levelTone;
   final bool completed;
   final bool downloaded;
+  final bool favorite;
   final VoidCallback onToggleComplete;
   final VoidCallback onToggleDownload;
+  final VoidCallback onToggleFavorite;
   final VoidCallback onOpenLesson;
 
   @override
@@ -640,7 +647,24 @@ class _LessonCard extends StatelessWidget {
                 ),
               ),
               IconButton(
+                key: ValueKey('fav_lesson_${lesson.id}'),
+                tooltip: favorite
+                    ? 'Remove from favourite lessons'
+                    : 'Save as favourite lesson',
+                visualDensity: VisualDensity.compact,
+                icon: Icon(
+                  favorite
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
+                  color: favorite
+                      ? LicensiaTheme.danger
+                      : colors.onSurfaceVariant,
+                ),
+                onPressed: onToggleFavorite,
+              ),
+              IconButton(
                 key: ValueKey('download_lesson_${lesson.id}'),
+                visualDensity: VisualDensity.compact,
                 tooltip: downloaded
                     ? 'Downloaded for offline reading'
                     : 'Download lesson for offline reading',

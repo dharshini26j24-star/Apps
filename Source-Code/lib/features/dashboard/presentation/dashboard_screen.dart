@@ -260,11 +260,12 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
                     StatMetricCard(
                       label: 'Saved Bookmarks',
                       value: '${profile.bookmarks.length}',
-                      subtitle: 'Quick study references',
+                      subtitle:
+                          '${profile.favoriteLessonIds.length} favs • ${profile.personalNotes.length} notes',
                       icon: Icons.bookmarks_rounded,
                       badgeLabel: 'Synced',
                       badgeTone: StatusTone.info,
-                      onTap: () => context.push(AppRoutes.profile),
+                      onTap: () => context.push(AppRoutes.saved),
                     ),
                   ],
                 ),
@@ -726,6 +727,13 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
                                 variant: LicensiaButtonVariant.secondary,
                                 onPressed: () =>
                                     context.push(AppRoutes.knowledge),
+                              ),
+                              LicensiaButton(
+                                key: const ValueKey('dashboard_saved_btn'),
+                                label: 'Saved & Notes',
+                                icon: Icons.bookmarks_outlined,
+                                variant: LicensiaButtonVariant.secondary,
+                                onPressed: () => context.push(AppRoutes.saved),
                               ),
                               LicensiaButton(
                                 label: s.btnMyProfile,

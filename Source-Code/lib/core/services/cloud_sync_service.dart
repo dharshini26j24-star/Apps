@@ -119,6 +119,10 @@ class CloudSyncService {
         <String, dynamic>{
           'learningProgress': profile.learningProgress.toJson(),
           'quizHistory': profile.quizHistory.map((e) => e.toJson()).toList(),
+          'bookmarks': profile.bookmarks.map((e) => e.toJson()).toList(),
+          'favoriteLessonIds': profile.favoriteLessonIds,
+          'personalNotes':
+              profile.personalNotes.map((e) => e.toJson()).toList(),
           'preAssessment': profile.preAssessment?.toJson(),
           'postAssessment': profile.postAssessment?.toJson(),
           'missedQuestionIds': profile.missedQuestionIds,
@@ -132,6 +136,21 @@ class CloudSyncService {
 
     await saveSyncMeta(pendingChanges: 0, lastSyncedAt: stamp);
     return stamp;
+  }
+
+  /// Pulls remote bookmarks, favourite lessons, and personal notes from
+  /// Firestore when signing in across devices.
+  Future<Map<String, dynamic>?> pullFromFirebase(String userId) async {
+    if (!isUsingFirebase) return null;
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(userId)
+          .get();
+      return snapshot.data();
+    } catch (_) {
+      return null;
+    }
   }
 
   void dispose() {

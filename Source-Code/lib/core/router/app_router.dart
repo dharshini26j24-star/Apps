@@ -19,6 +19,7 @@ import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/quizzes/presentation/quiz_center_screen.dart';
 import '../../features/quizzes/presentation/quiz_runner_screen.dart';
 import '../../features/recommendations/presentation/recommendations_screen.dart';
+import '../../features/saved/presentation/saved_library_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/welcome/presentation/welcome_screen.dart';
 import '../widgets/adaptive_shell.dart';
@@ -103,6 +104,11 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.welcome}) {
         path: AppRoutes.knowledge,
         name: AppRoutes.knowledgeName,
         builder: (context, state) => const KnowledgeCentreScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.saved,
+        name: AppRoutes.savedName,
+        builder: (context, state) => const SavedLibraryScreen(),
       ),
       GoRoute(
         path: AppRoutes.ccDetail,
