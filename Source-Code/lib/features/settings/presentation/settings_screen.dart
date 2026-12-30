@@ -339,6 +339,95 @@ class SettingsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               AnimatedFadeSlide(
+                duration: const Duration(milliseconds: 525),
+                child: SectionCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            appState.syncStatus.isOnline
+                                ? Icons.cloud_done_rounded
+                                : Icons.cloud_off_rounded,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Offline Storage & Firebase Sync',
+                              style: textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          StatusChip(
+                            label: appState.syncStatus.isOnline
+                                ? 'Online'
+                                : 'Offline',
+                            tone: appState.syncStatus.isOnline
+                                ? StatusTone.success
+                                : StatusTone.warning,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '${appState.syncStatus.backendLabel} • '
+                        '${appState.downloadedLessonCount}/9 lessons offline • '
+                        '${appState.syncStatus.pendingChanges} pending sync'
+                        '${appState.syncStatus.lastSyncedAt != null ? ' • Synced ${appState.syncStatus.lastSyncedAt}' : ''}',
+                        style: textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 10),
+                      SwitchListTile(
+                        key: const ValueKey('offline_mode_switch'),
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Offline Reading Mode'),
+                        subtitle: const Text(
+                          'Queue learning progress & quiz scores locally; auto-syncs to Firebase when back online',
+                        ),
+                        value: appState.isOfflineMode,
+                        onChanged: (offline) =>
+                            appState.setManualOfflineMode(offline),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        children: [
+                          LicensiaButton(
+                            key: const ValueKey('settings_sync_now_btn'),
+                            label: 'Sync Now',
+                            icon: Icons.sync_rounded,
+                            isLoading: appState.syncStatus.isSyncing,
+                            onPressed: appState.isOfflineMode
+                                ? null
+                                : () => appState.syncNow(),
+                          ),
+                          LicensiaButton(
+                            label: 'Download All Lessons',
+                            icon: Icons.download_for_offline_rounded,
+                            variant: LicensiaButtonVariant.secondary,
+                            onPressed: () =>
+                                appState.downloadAllLessonsForOffline(),
+                          ),
+                          if (appState.downloadedLessonCount > 0)
+                            LicensiaButton(
+                              label: 'Clear Downloads',
+                              icon: Icons.delete_outline_rounded,
+                              variant: LicensiaButtonVariant.outline,
+                              onPressed: () =>
+                                  appState.clearDownloadedLessons(),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              AnimatedFadeSlide(
                 duration: const Duration(milliseconds: 540),
                 child: SectionCard(
                   child: Column(

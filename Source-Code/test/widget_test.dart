@@ -6,6 +6,7 @@ import 'package:licensia/core/router/app_router.dart';
 import 'package:licensia/core/router/app_routes.dart';
 import 'package:licensia/core/services/tts_service.dart';
 import 'package:licensia/core/services/voice_command_router.dart';
+import 'package:licensia/core/state/app_state.dart';
 import 'package:licensia/core/theme/app_theme.dart';
 import 'package:licensia/features/applications/data/practical_examples_data.dart';
 import 'package:licensia/features/assessment/data/assessment_data.dart';
@@ -22,6 +23,78 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
+
+  test(
+      'AppState downloads lessons offline, queues progress & quiz results offline, and auto-syncs on reconnect',
+      () async {
+    final state = AppState();
+    await state.initialize();
+
+    // Download one lesson then all lessons
+    await state.downloadLessonForOffline(LearningModulesData.allLessons.first);
+    expect(state.downloadedLessonCount, 1);
+    expect(state.isLessonDownloaded('les_beg_1'), isTrue);
+
+    await state.downloadAllLessonsForOffline();
+    expect(state.downloadedLessonCount, 9);
+
+    // Go offline -> record lesson progress & quiz result -> queued locally
+    await state.setManualOfflineMode(true);
+    expect(state.syncStatus.isOnline, isFalse);
+
+    await state.toggleLessonCompletion('les_adv_2');
+    await state.recordQuizResult(
+      const QuizHistoryEntry(
+        id: 'offline_q1',
+        topicTitle: 'Offline Quiz',
+        score: 4,
+        totalQuestions: 5,
+        completedAt: '2026-12-30',
+      ),
+    );
+    expect(state.syncStatus.pendingChanges, greaterThanOrEqualTo(2));
+
+    // Reconnect -> automatically synchronizes pending changes
+    await state.setManualOfflineMode(false);
+    expect(state.syncStatus.isOnline, isTrue);
+    expect(state.syncStatus.pendingChanges, 0);
+    expect(state.syncStatus.lastSyncedAt, isNotNull);
+    state.dispose();
+  });
+
+  testWidgets(
+      'LearningModulesScreen downloads lessons for offline reading, filters Offline Only, and syncs',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final router = createAppRouter(initialLocation: AppRoutes.compliance);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(LicensiaApp(router: router));
+    await tester.pumpAndSettle();
+
+    expect(find.text('0/9 Offline Ready'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('download_all_lessons_btn')));
+    await tester.pumpAndSettle();
+    expect(find.text('9/9 Offline Ready'), findsOneWidget);
+
+    // Filter to Offline Only -> lessons stay visible
+    await tester.tap(find.byKey(const ValueKey('filter_offline_only_chip')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('How Copyright Protects Your Work Automatically'),
+      findsOneWidget,
+    );
+
+    // Trigger manual sync
+    await tester.tap(find.byKey(const ValueKey('sync_now_btn')));
+    await tester.pumpAndSettle();
+    expect(find.text('Synced'), findsOneWidget);
   });
 
   test(

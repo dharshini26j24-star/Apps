@@ -25,6 +25,7 @@ class LearningModulesScreen extends StatefulWidget {
 
 class _LearningModulesScreenState extends State<LearningModulesScreen> {
   LearningLevel? _selectedLevel;
+  bool _offlineOnly = false;
 
   StatusTone _toneForLevel(LearningLevel level) {
     switch (level) {
@@ -60,6 +61,61 @@ class _LearningModulesScreenState extends State<LearningModulesScreen> {
         SnackBar(
           content: Text(
             wasCompleted ? s.notifLessonUnchecked : s.notifLessonCompleted,
+          ),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+
+  Future<void> _toggleDownload(LearningLesson lesson) async {
+    final appState = AppStateScope.of(context);
+    final downloaded = appState.isLessonDownloaded(lesson.id);
+    if (downloaded) {
+      await appState.removeDownloadedLesson(lesson.id);
+    } else {
+      await appState.downloadLessonForOffline(lesson);
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            downloaded
+                ? 'Removed "${lesson.title}" from offline storage.'
+                : 'Downloaded "${lesson.title}" for offline reading.',
+          ),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+
+  Future<void> _downloadAll() async {
+    final appState = AppStateScope.of(context);
+    await appState.downloadAllLessonsForOffline();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('All 9 lessons downloaded for offline reading.'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+  }
+
+  Future<void> _syncNow() async {
+    final appState = AppStateScope.of(context);
+    final ok = await appState.syncNow();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            ok
+                ? 'Learning progress and quiz results synchronized.'
+                : 'Currently offline — changes will auto-sync when internet returns.',
           ),
           duration: const Duration(seconds: 2),
         ),
@@ -205,11 +261,28 @@ class _LearningModulesScreenState extends State<LearningModulesScreen> {
     final textTheme = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
 
-    final visibleModules = _selectedLevel == null
-        ? LearningModulesData.modules
-        : LearningModulesData.modules
-            .where((m) => m.level == _selectedLevel)
-            .toList();
+    final sync = appState.syncStatus;
+    final downloadedCount = appState.downloadedLessonCount;
+
+    final visibleModules = (_selectedLevel == null
+            ? LearningModulesData.modules
+            : LearningModulesData.modules
+                .where((m) => m.level == _selectedLevel))
+        .map((m) {
+          if (!_offlineOnly) return m;
+          final filteredLessons = m.lessons
+              .where((l) => appState.isLessonDownloaded(l.id))
+              .toList();
+          return LearningModule(
+            id: m.id,
+            level: m.level,
+            title: m.title,
+            subtitle: m.subtitle,
+            lessons: filteredLessons,
+          );
+        })
+        .where((m) => m.lessons.isNotEmpty)
+        .toList();
 
     return SafeArea(
       child: Center(
@@ -288,6 +361,112 @@ class _LearningModulesScreenState extends State<LearningModulesScreen> {
               ),
               const SizedBox(height: 16),
 
+              // Offline Downloads & Firebase Cloud Sync Bar
+              AnimatedFadeSlide(
+                duration: const Duration(milliseconds: 380),
+                child: SectionCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 10,
+                        runSpacing: 8,
+                        children: [
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                sync.isOnline
+                                    ? Icons.cloud_done_rounded
+                                    : Icons.cloud_off_rounded,
+                                color: sync.isOnline
+                                    ? LicensiaTheme.success
+                                    : LicensiaTheme.warning,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Offline Reading & Cloud Sync',
+                                style: textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
+                          ),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 6,
+                            children: [
+                              StatusChip(
+                                key: const ValueKey('offline_downloaded_chip'),
+                                label:
+                                    '$downloadedCount/${LearningModulesData.totalLessonCount} Offline Ready',
+                                tone: downloadedCount > 0
+                                    ? StatusTone.success
+                                    : StatusTone.info,
+                                icon: Icons.download_done_rounded,
+                              ),
+                              StatusChip(
+                                key: const ValueKey('sync_status_chip'),
+                                label: !sync.isOnline
+                                    ? 'Offline (${sync.pendingChanges} Queued)'
+                                    : sync.pendingChanges > 0
+                                        ? '${sync.pendingChanges} Pending Sync'
+                                        : 'Synced',
+                                tone: !sync.isOnline
+                                    ? StatusTone.warning
+                                    : StatusTone.success,
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        '${sync.backendLabel}'
+                        '${sync.lastSyncedAt != null ? ' • Last synced: ${sync.lastSyncedAt}' : ' • Auto-syncs progress & quizzes on reconnect'}',
+                        style: textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 8,
+                        children: [
+                          LicensiaButton(
+                            key: const ValueKey('download_all_lessons_btn'),
+                            label: 'Download All Offline',
+                            icon: Icons.download_for_offline_rounded,
+                            variant: LicensiaButtonVariant.secondary,
+                            onPressed: _downloadAll,
+                          ),
+                          LicensiaButton(
+                            key: const ValueKey('sync_now_btn'),
+                            label: sync.isSyncing ? 'Syncing...' : 'Sync Now',
+                            icon: Icons.sync_rounded,
+                            variant: LicensiaButtonVariant.outline,
+                            isLoading: sync.isSyncing,
+                            onPressed: _syncNow,
+                          ),
+                          FilterChip(
+                            key: const ValueKey('filter_offline_only_chip'),
+                            avatar: const Icon(
+                              Icons.offline_pin_outlined,
+                              size: 16,
+                            ),
+                            label: const Text('Offline Only'),
+                            selected: _offlineOnly,
+                            onSelected: (v) =>
+                                setState(() => _offlineOnly = v),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+
               // Level Filter Chips
               AnimatedFadeSlide(
                 duration: const Duration(milliseconds: 410),
@@ -331,6 +510,25 @@ class _LearningModulesScreenState extends State<LearningModulesScreen> {
               const SizedBox(height: 20),
 
               // Tier Sections & Lesson Cards
+              if (visibleModules.isEmpty)
+                SectionCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'No lessons downloaded for offline reading yet.',
+                        style: textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Tap "Download All Offline" above or download individual lessons to read without internet.',
+                        style: textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
               for (final module in visibleModules) ...[
                 AnimatedFadeSlide(
                   duration: const Duration(milliseconds: 460),
@@ -373,8 +571,11 @@ class _LearningModulesScreenState extends State<LearningModulesScreen> {
                               levelLabel: _labelForLevel(module.level, s),
                               levelTone: _toneForLevel(module.level),
                               completed: appState.isLessonCompleted(lesson.id),
+                              downloaded:
+                                  appState.isLessonDownloaded(lesson.id),
                               onToggleComplete: () =>
                                   _toggleLessonWithNotification(lesson),
+                              onToggleDownload: () => _toggleDownload(lesson),
                               onOpenLesson: () => _openLessonReader(lesson),
                             ),
                         ],
@@ -400,7 +601,9 @@ class _LessonCard extends StatelessWidget {
     required this.levelLabel,
     required this.levelTone,
     required this.completed,
+    required this.downloaded,
     required this.onToggleComplete,
+    required this.onToggleDownload,
     required this.onOpenLesson,
   });
 
@@ -410,7 +613,9 @@ class _LessonCard extends StatelessWidget {
   final String levelLabel;
   final StatusTone levelTone;
   final bool completed;
+  final bool downloaded;
   final VoidCallback onToggleComplete;
+  final VoidCallback onToggleDownload;
   final VoidCallback onOpenLesson;
 
   @override
@@ -433,6 +638,21 @@ class _LessonCard extends StatelessWidget {
                   style: textTheme.bodySmall,
                   overflow: TextOverflow.ellipsis,
                 ),
+              ),
+              IconButton(
+                key: ValueKey('download_lesson_${lesson.id}'),
+                tooltip: downloaded
+                    ? 'Downloaded for offline reading'
+                    : 'Download lesson for offline reading',
+                icon: Icon(
+                  downloaded
+                      ? Icons.offline_pin_rounded
+                      : Icons.download_outlined,
+                  color: downloaded
+                      ? LicensiaTheme.primaryBlue
+                      : colors.onSurfaceVariant,
+                ),
+                onPressed: onToggleDownload,
               ),
               IconButton(
                 key: ValueKey('toggle_lesson_${lesson.id}'),

@@ -4,9 +4,11 @@ import '../../features/assessment/data/assessment_data.dart';
 import '../../features/auth/data/auth_service.dart';
 import '../../features/auth/data/auth_user.dart';
 import '../../features/learning/data/learning_modules_data.dart';
+import '../../features/learning/data/offline_lesson_storage.dart';
 import '../../features/profile/data/profile_repository.dart';
 import '../../features/profile/data/user_profile.dart';
 import '../localization/app_localizations.dart';
+import '../services/cloud_sync_service.dart';
 import '../services/local_storage_service.dart';
 import '../services/tts_service.dart';
 
@@ -17,19 +19,36 @@ class AppState extends ChangeNotifier {
     LocalStorageService? storage,
     AuthService? authService,
     ProfileRepository? profileRepository,
+    OfflineLessonStorage? offlineLessonStorage,
+    CloudSyncService? cloudSyncService,
   })  : _storage = storage ?? LocalStorageService(),
         _authService = authService ?? AuthService(storage: storage),
         _profileRepository =
-            profileRepository ?? ProfileRepository(storage: storage);
+            profileRepository ?? ProfileRepository(storage: storage),
+        _offlineLessonStorage =
+            offlineLessonStorage ?? OfflineLessonStorage(storage: storage),
+        _cloudSyncService =
+            cloudSyncService ?? CloudSyncService(storage: storage);
 
   final LocalStorageService _storage;
   final AuthService _authService;
   final ProfileRepository _profileRepository;
+  final OfflineLessonStorage _offlineLessonStorage;
+  final CloudSyncService _cloudSyncService;
 
   ThemeMode _themeMode = ThemeMode.system;
   String _workspaceName = 'Default Organization';
   AuthUser? _currentUser;
   UserProfile _userProfile = UserProfile.starter();
+  Map<String, OfflineLessonSnapshot> _offlineLessons =
+      <String, OfflineLessonSnapshot>{};
+  SyncStatus _syncStatus = const SyncStatus(
+    isOnline: true,
+    isSyncing: false,
+    pendingChanges: 0,
+    usingFirebase: false,
+  );
+  bool _manualOfflineMode = false;
   double _fontScale = 1.0;
   bool _highContrast = false;
   double _speechRate = 0.5;
@@ -46,6 +65,12 @@ class AppState extends ChangeNotifier {
   String get workspaceName => _workspaceName;
   AuthUser? get currentUser => _currentUser;
   UserProfile get userProfile => _userProfile;
+  Map<String, OfflineLessonSnapshot> get offlineLessons => _offlineLessons;
+  int get downloadedLessonCount => _offlineLessons.length;
+  SyncStatus get syncStatus => _syncStatus;
+  bool get isOfflineMode => _manualOfflineMode || !_syncStatus.isOnline;
+  bool isLessonDownloaded(String lessonId) =>
+      _offlineLessons.containsKey(lessonId);
   AssessmentAttempt? get preAssessment => _userProfile.preAssessment;
   AssessmentAttempt? get postAssessment => _userProfile.postAssessment;
   List<String> get missedQuestionIds => _userProfile.missedQuestionIds;
@@ -78,8 +103,25 @@ class AppState extends ChangeNotifier {
     _highContrast = (a11y['highContrast'] as bool?) ?? false;
     _speechRate = ((a11y['speechRate'] as num?)?.toDouble() ?? 0.5).clamp(0.3, 1.0);
     await TtsService.instance.setSpeechRate(_speechRate);
+    _offlineLessons = await _offlineLessonStorage.loadAll();
+    final syncMeta = await _cloudSyncService.loadSyncMeta();
+    final detectedOnline = await _cloudSyncService.checkOnline();
+    _syncStatus = SyncStatus(
+      isOnline: _manualOfflineMode ? false : detectedOnline,
+      isSyncing: false,
+      pendingChanges: (syncMeta['pendingChanges'] as num?)?.toInt() ?? 0,
+      usingFirebase: _cloudSyncService.isUsingFirebase,
+      lastSyncedAt: syncMeta['lastSyncedAt'] as String?,
+    );
+    _cloudSyncService.listenForReconnect((online) {
+      if (_manualOfflineMode) return;
+      setConnectivityForSync(online);
+    });
     _initialized = true;
     notifyListeners();
+    if (_syncStatus.isOnline && _syncStatus.pendingChanges > 0) {
+      await syncNow();
+    }
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
@@ -194,6 +236,7 @@ class AppState extends ChangeNotifier {
     _userProfile = _userProfile.copyWith(quizHistory: updated);
     notifyListeners();
     await _profileRepository.saveProfile(_userProfile);
+    await _queueOrSyncChange();
   }
 
   Future<void> recordQuestionOutcomes({
@@ -237,6 +280,101 @@ class AppState extends ChangeNotifier {
     _userProfile = _userProfile.copyWith(learningProgress: progress);
     notifyListeners();
     await _profileRepository.saveProfile(_userProfile);
+    await _queueOrSyncChange();
+  }
+
+  Future<void> downloadLessonForOffline(LearningLesson lesson) async {
+    _offlineLessons = await _offlineLessonStorage.saveLesson(lesson);
+    notifyListeners();
+    await _queueOrSyncChange();
+  }
+
+  Future<void> downloadAllLessonsForOffline() async {
+    _offlineLessons = await _offlineLessonStorage
+        .saveAllLessons(LearningModulesData.allLessons);
+    notifyListeners();
+    await _queueOrSyncChange();
+  }
+
+  Future<void> removeDownloadedLesson(String lessonId) async {
+    _offlineLessons = await _offlineLessonStorage.removeLesson(lessonId);
+    notifyListeners();
+  }
+
+  Future<void> clearDownloadedLessons() async {
+    _offlineLessons = await _offlineLessonStorage.clearAll();
+    notifyListeners();
+  }
+
+  Future<void> setManualOfflineMode(bool offline) async {
+    _manualOfflineMode = offline;
+    await setConnectivityForSync(!offline);
+  }
+
+  /// Updates online status and automatically flushes queued learning progress
+  /// and quiz results to Firebase when internet access returns.
+  Future<void> setConnectivityForSync(bool online) async {
+    final wasOffline = !_syncStatus.isOnline;
+    _syncStatus = _syncStatus.copyWith(
+      isOnline: online,
+      usingFirebase: _cloudSyncService.isUsingFirebase,
+      clearError: true,
+    );
+    notifyListeners();
+    if (online && (wasOffline || _syncStatus.pendingChanges > 0)) {
+      await syncNow();
+    }
+  }
+
+  Future<void> _queueOrSyncChange() async {
+    final nextPending = _syncStatus.pendingChanges + 1;
+    _syncStatus = _syncStatus.copyWith(pendingChanges: nextPending);
+    await _cloudSyncService.saveSyncMeta(
+      pendingChanges: nextPending,
+      lastSyncedAt: _syncStatus.lastSyncedAt,
+    );
+    notifyListeners();
+    if (_syncStatus.isOnline && !_manualOfflineMode) {
+      await syncNow();
+    }
+  }
+
+  Future<bool> syncNow() async {
+    if (!_syncStatus.isOnline || _manualOfflineMode) {
+      return false;
+    }
+    _syncStatus = _syncStatus.copyWith(isSyncing: true, clearError: true);
+    notifyListeners();
+    try {
+      final uid = _currentUser?.uid ?? 'local_member';
+      final stamp = await _cloudSyncService.pushToFirebase(
+        userId: uid,
+        profile: _userProfile,
+        downloadedLessonIds: _offlineLessons.keys.toList(),
+      );
+      _syncStatus = _syncStatus.copyWith(
+        isSyncing: false,
+        pendingChanges: 0,
+        lastSyncedAt: stamp,
+        usingFirebase: _cloudSyncService.isUsingFirebase,
+        clearError: true,
+      );
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _syncStatus = _syncStatus.copyWith(
+        isSyncing: false,
+        lastError: 'Sync paused — will retry when connection stabilizes.',
+      );
+      notifyListeners();
+      return false;
+    }
+  }
+
+  @override
+  void dispose() {
+    _cloudSyncService.dispose();
+    super.dispose();
   }
 
   bool isLessonCompleted(String lessonId) {
