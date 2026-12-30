@@ -14,6 +14,8 @@ import '../../features/dashboard/presentation/dashboard_screen.dart';
 import '../../features/learning/presentation/learning_modules_screen.dart';
 import '../../features/licenses/presentation/licenses_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/quizzes/presentation/quiz_center_screen.dart';
+import '../../features/quizzes/presentation/quiz_runner_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/welcome/presentation/welcome_screen.dart';
 import '../widgets/adaptive_shell.dart';
@@ -67,6 +69,22 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.welcome}) {
           appBar: AppBar(title: const Text('Learning Modules')),
           body: const LearningModulesScreen(),
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.quizzes,
+        name: AppRoutes.quizzesName,
+        builder: (context, state) => const QuizCenterScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.quizRunner,
+        name: AppRoutes.quizRunnerName,
+        builder: (context, state) {
+          final id = state.pathParameters['quizId'] ?? 'quiz_cc_mastery';
+          return QuizRunnerScreen(
+            key: ValueKey<String>(id),
+            quizId: id,
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.ccDetail,

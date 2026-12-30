@@ -225,7 +225,7 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
                       icon: Icons.quiz_rounded,
                       badgeLabel: 'Active',
                       badgeTone: StatusTone.success,
-                      onTap: () => context.push(AppRoutes.profile),
+                      onTap: () => context.push(AppRoutes.quizzes),
                     ),
                     StatMetricCard(
                       label: 'Saved Bookmarks',
@@ -594,6 +594,14 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
                                   ),
                                 ),
                               ),
+                              TextButton.icon(
+                                key: const ValueKey('dashboard_quiz_center_btn'),
+                                onPressed: () =>
+                                    context.push(AppRoutes.quizzes),
+                                icon: const Icon(Icons.open_in_new_rounded,
+                                    size: 16),
+                                label: const Text('Quiz Center'),
+                              ),
                             ],
                           ),
                           const SizedBox(height: 12),
@@ -653,6 +661,13 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
                                 variant: LicensiaButtonVariant.outline,
                                 onPressed: () =>
                                     context.go(AppRoutes.compliance),
+                              ),
+                              LicensiaButton(
+                                label: 'Quiz Center',
+                                icon: Icons.quiz_outlined,
+                                variant: LicensiaButtonVariant.outline,
+                                onPressed: () =>
+                                    context.push(AppRoutes.quizzes),
                               ),
                               LicensiaButton(
                                 label: 'Profile',

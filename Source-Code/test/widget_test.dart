@@ -8,12 +8,99 @@ import 'package:licensia/features/auth/data/auth_validators.dart';
 import 'package:licensia/features/creative_commons/data/cc_license_guides.dart';
 import 'package:licensia/features/learning/data/learning_modules_data.dart';
 import 'package:licensia/features/profile/data/user_profile.dart';
+import 'package:licensia/features/quizzes/data/quiz_bank.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
+
+  test('QuizBank includes Multiple-Choice, True/False, and Scenario-Based questions with explanations',
+      () {
+    final allQuestions = QuizBank.packs.expand((p) => p.questions).toList();
+    expect(
+      allQuestions.any((q) => q.type == QuizQuestionType.multipleChoice),
+      isTrue,
+    );
+    expect(
+      allQuestions.any((q) => q.type == QuizQuestionType.trueFalse),
+      isTrue,
+    );
+    expect(
+      allQuestions.any((q) => q.type == QuizQuestionType.scenarioBased),
+      isTrue,
+    );
+    for (final q in allQuestions) {
+      expect(q.explanation, isNotEmpty);
+      expect(q.correctIndex, inInclusiveRange(0, q.options.length - 1));
+    }
+  });
+
+  testWidgets(
+      'QuizRunner runs MCQ, True/False & Scenario questions with scoring, explanations, answer review, and history',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final router = createAppRouter(initialLocation: AppRoutes.quizzes);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(LicensiaApp(router: router));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Interactive Quizzes & Assessment'), findsOneWidget);
+    expect(find.text('3 Recorded'), findsOneWidget);
+
+    // Launch Creative Commons & Attribution Mastery pack (1 MCQ, 1 T/F, 1 Scenario)
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('launch_pack_quiz_cc_mastery')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('launch_pack_quiz_cc_mastery')));
+    await tester.pumpAndSettle();
+
+    // Q1: Multiple Choice (correctIndex = 0)
+    expect(find.text('Multiple Choice'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('runner_option_0')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('runner_explanation_box')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('runner_next_btn')));
+    await tester.pumpAndSettle();
+
+    // Q2: True / False (correctIndex = 1)
+    expect(find.text('True / False'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('runner_option_1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('runner_explanation_box')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('runner_next_btn')));
+    await tester.pumpAndSettle();
+
+    // Q3: Scenario-Based (correctIndex = 1)
+    expect(find.text('Scenario-Based'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('runner_option_1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('runner_explanation_box')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('runner_next_btn')));
+    await tester.pumpAndSettle();
+
+    // Final score + Answer Review rendered
+    expect(find.text('Final Score: 3 / 3 (100%)'), findsOneWidget);
+    expect(find.text('Answer Review'), findsOneWidget);
+
+    // Navigate back to Quiz Center and confirm history increased to 4 Recorded
+    await tester.tap(find.byKey(const ValueKey('runner_back_center_btn')));
+    await tester.pumpAndSettle();
+    final listScrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('4 Recorded'),
+      300,
+      scrollable: listScrollable,
+    );
+    expect(find.text('4 Recorded'), findsOneWidget);
   });
 
   test(
