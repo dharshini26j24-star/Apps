@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [33e3964] - 2026-12-30 09:00:59 IST
+
+- **Progression**: `85c7a94` --> `6601829` --> `33e3964`
+- **Old Commit Hash**: `85c7a94`
+- **New Commit Hash**: `33e3964`
+- **Timestamp (IST)**: `2026-12-30 09:00:59 IST`
+- **Commit Message**: `feat(notifications): add daily tips, lesson and unfinished learning reminders, quiz alerts, and user notification settings`
+
+### Progression Summary
+Added `NotificationPreferences` and `NotificationEngine` supporting four user-controlled channels (Daily Learning Tips, Scheduled Lesson Reminders, Unfinished Learning Reminders, and Quiz Notifications) with English/Tamil localization, reminder time/frequency schedules, Quiet Hours, and channel previews.
+Built `NotificationsScreen` (`/notifications`) with KPI summary cards, master and per-category switches, schedule selectors, test previews, category-filtered live alert inbox, and Mark Read controls, persisted via `LocalStorageService` and `AppState`.
+Upgraded `showLocalizedNotificationsDialog`, Settings, Dashboard quick navigation, and `VoiceCommandRouter` to respect live user notification settings; `flutter analyze` reported 0 issues and all 41 tests pass.
+
+### Keylogger Report
+The newest log, `2026-12-30__08-01-13.log` (under `Common-Template/setup/keylogger/Windows/logs/`), records typing Prompt 20 to implement daily learning tips, lesson reminders, unfinished learning reminders, and quiz notifications with user-controlled notification settings.
+It also shows the `commit this` confirmation followed by Prompt 21 beginning to be typed in Visual Studio Code.
+That activity matches this commit; no files under `setup/` or the keylogger source were modified.
+
+---
+
 ## [85c7a94] - 2026-12-30 08:51:46 IST
 
 - **Progression**: `0d69946` --> `aae4b85` --> `85c7a94`
