@@ -84,11 +84,15 @@ class _StatMetricCardState extends State<StatMetricCard> {
                           color: colors.primary,
                         ),
                       ),
-                      if (widget.badgeLabel != null)
-                        StatusChip(
-                          label: widget.badgeLabel!,
-                          tone: widget.badgeTone,
+                      if (widget.badgeLabel != null) ...[
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: StatusChip(
+                            label: widget.badgeLabel!,
+                            tone: widget.badgeTone,
+                          ),
                         ),
+                      ],
                     ],
                   ),
                   const SizedBox(height: 16),

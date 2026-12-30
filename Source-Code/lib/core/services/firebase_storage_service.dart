@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:firebase_storage/firebase_storage.dart';
 
 import '../../features/auth/data/firebase_initializer.dart';
+import '../utils/licensia_validators.dart';
 import 'local_storage_service.dart';
 
 /// Metadata for a file uploaded to Firebase Storage (or local fallback).
@@ -63,6 +64,10 @@ class FirebaseStorageService {
     required Uint8List bytes,
     String contentType = 'image/png',
   }) async {
+    final fileError = LicensiaValidators.validateStorageFileName(fileName);
+    if (fileError != null) {
+      throw ArgumentError.value(fileName, 'fileName', fileError);
+    }
     final path = 'avatars/$userId/$fileName';
     return _uploadBytes(path: path, bytes: bytes, contentType: contentType);
   }
@@ -72,6 +77,10 @@ class FirebaseStorageService {
     required String fileName,
     required String jsonContent,
   }) async {
+    final fileError = LicensiaValidators.validateStorageFileName(fileName);
+    if (fileError != null) {
+      throw ArgumentError.value(fileName, 'fileName', fileError);
+    }
     final path = 'user_exports/$userId/$fileName';
     final bytes = Uint8List.fromList(utf8.encode(jsonContent));
     return _uploadBytes(

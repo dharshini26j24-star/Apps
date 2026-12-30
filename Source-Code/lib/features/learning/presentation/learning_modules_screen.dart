@@ -368,57 +368,51 @@ class _LearningModulesScreenState extends State<LearningModulesScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Wrap(
-                        alignment: WrapAlignment.spaceBetween,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 10,
-                        runSpacing: 8,
+                      Row(
                         children: [
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                sync.isOnline
-                                    ? Icons.cloud_done_rounded
-                                    : Icons.cloud_off_rounded,
-                                color: sync.isOnline
-                                    ? LicensiaTheme.success
-                                    : LicensiaTheme.warning,
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                'Offline Reading & Cloud Sync',
-                                style: textTheme.titleSmall?.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ],
+                          Icon(
+                            sync.isOnline
+                                ? Icons.cloud_done_rounded
+                                : Icons.cloud_off_rounded,
+                            color: sync.isOnline
+                                ? LicensiaTheme.success
+                                : LicensiaTheme.warning,
                           ),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 6,
-                            children: [
-                              StatusChip(
-                                key: const ValueKey('offline_downloaded_chip'),
-                                label:
-                                    '$downloadedCount/${LearningModulesData.totalLessonCount} Offline Ready',
-                                tone: downloadedCount > 0
-                                    ? StatusTone.success
-                                    : StatusTone.info,
-                                icon: Icons.download_done_rounded,
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Offline Reading & Cloud Sync',
+                              style: textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w800,
                               ),
-                              StatusChip(
-                                key: const ValueKey('sync_status_chip'),
-                                label: !sync.isOnline
-                                    ? 'Offline (${sync.pendingChanges} Queued)'
-                                    : sync.pendingChanges > 0
-                                        ? '${sync.pendingChanges} Pending Sync'
-                                        : 'Synced',
-                                tone: !sync.isOnline
-                                    ? StatusTone.warning
-                                    : StatusTone.success,
-                              ),
-                            ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          StatusChip(
+                            key: const ValueKey('offline_downloaded_chip'),
+                            label:
+                                '$downloadedCount/${LearningModulesData.totalLessonCount} Offline Ready',
+                            tone: downloadedCount > 0
+                                ? StatusTone.success
+                                : StatusTone.info,
+                            icon: Icons.download_done_rounded,
+                          ),
+                          StatusChip(
+                            key: const ValueKey('sync_status_chip'),
+                            label: !sync.isOnline
+                                ? 'Offline (${sync.pendingChanges} Queued)'
+                                : sync.pendingChanges > 0
+                                    ? '${sync.pendingChanges} Pending Sync'
+                                    : 'Synced',
+                            tone: !sync.isOnline
+                                ? StatusTone.warning
+                                : StatusTone.success,
                           ),
                         ],
                       ),
@@ -637,8 +631,10 @@ class _LessonCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              StatusChip(label: levelLabel, tone: levelTone),
-              const SizedBox(width: 8),
+              Flexible(
+                child: StatusChip(label: levelLabel, tone: levelTone),
+              ),
+              const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   '${lesson.durationMinutes} min',
@@ -652,10 +648,13 @@ class _LessonCard extends StatelessWidget {
                     ? 'Remove from favourite lessons'
                     : 'Save as favourite lesson',
                 visualDensity: VisualDensity.compact,
+                constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                padding: EdgeInsets.zero,
                 icon: Icon(
                   favorite
                       ? Icons.favorite_rounded
                       : Icons.favorite_border_rounded,
+                  size: 20,
                   color: favorite
                       ? LicensiaTheme.danger
                       : colors.onSurfaceVariant,
@@ -665,6 +664,8 @@ class _LessonCard extends StatelessWidget {
               IconButton(
                 key: ValueKey('download_lesson_${lesson.id}'),
                 visualDensity: VisualDensity.compact,
+                constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                padding: EdgeInsets.zero,
                 tooltip: downloaded
                     ? 'Downloaded for offline reading'
                     : 'Download lesson for offline reading',
@@ -672,6 +673,7 @@ class _LessonCard extends StatelessWidget {
                   downloaded
                       ? Icons.offline_pin_rounded
                       : Icons.download_outlined,
+                  size: 20,
                   color: downloaded
                       ? LicensiaTheme.primaryBlue
                       : colors.onSurfaceVariant,
@@ -680,12 +682,16 @@ class _LessonCard extends StatelessWidget {
               ),
               IconButton(
                 key: ValueKey('toggle_lesson_${lesson.id}'),
+                visualDensity: VisualDensity.compact,
+                constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                padding: EdgeInsets.zero,
                 tooltip:
                     completed ? strings.btnCompleted : strings.btnMarkComplete,
                 icon: Icon(
                   completed
                       ? Icons.check_circle_rounded
                       : Icons.radio_button_unchecked_rounded,
+                  size: 20,
                   color: completed
                       ? LicensiaTheme.success
                       : colors.onSurfaceVariant,

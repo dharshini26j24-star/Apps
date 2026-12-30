@@ -217,24 +217,31 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
       padding: ResponsiveLayout.pagePadding(context),
       children: [
         // Progress header
-        Row(
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 6,
           children: [
-            Expanded(
-              child: Text(
-                s.quizQuestionProgress(_currentIndex + 1, total),
-                style: textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+            Text(
+              s.quizQuestionProgress(_currentIndex + 1, total),
+              style: textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w800,
               ),
             ),
-            StatusChip(
-              label: _localizedTypeLabel(question.type, s),
-              tone: _toneForType(question.type),
-            ),
-            const SizedBox(width: 8),
-            StatusChip(
-              label: 'Score: $_score',
-              tone: StatusTone.info,
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                StatusChip(
+                  label: _localizedTypeLabel(question.type, s),
+                  tone: _toneForType(question.type),
+                ),
+                StatusChip(
+                  label: 'Score: $_score',
+                  tone: StatusTone.info,
+                ),
+              ],
             ),
           ],
         ),
