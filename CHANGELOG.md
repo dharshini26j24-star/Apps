@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [c5b9e7c] - 2026-12-30 09:57:16 IST
+
+- **Progression**: `ac44879` --> `d2538f9` --> `c5b9e7c`
+- **Old Commit Hash**: `ac44879`
+- **New Commit Hash**: `c5b9e7c`
+- **Timestamp (IST)**: `2026-12-30 09:57:16 IST`
+- **Commit Message**: `feat(reports): build learner progress reports with improvement and topic charts plus admin analytics`
+
+### Progression Summary
+Built `ProgressReportEngine` computing learner progress reports (completed lessons, learning hours, quiz scores, Pre/Post & chronological improvement delta, 5 topic-wise mastery metrics, and JSON export) and platform-wide `AdminAnalyticsSummary`.
+Created custom-painted `ImprovementLineChart` and `TopicPerformanceBarChart` widgets alongside `ProgressReportsScreen` (`/reports`) featuring KPI cards, charts, quiz breakdown, completed lessons log, and Firebase Storage report export.
+Added the `Admin Analytics` tab inside `AdminDashboardScreen` (`/admin`) showing active user rate, cohort engagement trend, platform topic mastery, and role distribution; `flutter analyze` reported 0 issues and all 47 tests pass.
+
+### Keylogger Report
+The newest log, `2026-12-30__09-00-00.log` (under `Common-Template/setup/keylogger/Windows/logs/`), records typing Prompt 23 to build progress reports with quiz scores, completed lessons, learning time, topic-wise performance, improvement charts, and admin analytics.
+It also captures the user's `commit this` confirmation immediately afterward in Visual Studio Code.
+That activity matches this commit; no files under `setup/` or the keylogger source were modified.
+
+---
+
 ## [ac44879] - 2026-12-30 09:49:37 IST
 
 - **Progression**: `aceafef` --> `5579bf0` --> `ac44879`
