@@ -3,8 +3,10 @@ import 'package:licensia/app.dart';
 import 'package:licensia/core/router/app_router.dart';
 import 'package:licensia/core/router/app_routes.dart';
 import 'package:licensia/core/theme/app_theme.dart';
+import 'package:licensia/features/applications/data/practical_examples_data.dart';
 import 'package:licensia/features/auth/data/auth_validators.dart';
 import 'package:licensia/features/creative_commons/data/cc_license_guides.dart';
+import 'package:licensia/features/learning/data/learning_modules_data.dart';
 import 'package:licensia/features/profile/data/user_profile.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,6 +14,150 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
+
+  test(
+      'LearningModulesData provides Beginner, Intermediate, and Advanced tiers with 9 lessons',
+      () {
+    expect(LearningModulesData.modules.length, 3);
+    expect(LearningModulesData.totalLessonCount, 9);
+    for (final lesson in LearningModulesData.allLessons) {
+      expect(lesson.keyPoints, isNotEmpty);
+      expect(lesson.practicalExample, isNotEmpty);
+    }
+  });
+
+  testWidgets(
+      'LearningModulesScreen filters tiers, opens lesson reader, and saves completion progress',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final router = createAppRouter(initialLocation: AppRoutes.compliance);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(LicensiaApp(router: router));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Learning Modules & Compliance'), findsOneWidget);
+    expect(find.text('4/9 Completed'), findsOneWidget);
+
+    // Filter to Advanced tier
+    await tester.tap(find.byKey(const ValueKey('level_filter_advanced')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Open-Source Software vs Creative Commons Compatibility'),
+      findsOneWidget,
+    );
+
+    // Toggle completion on Advanced lesson 1 -> button switches to Review Lesson and count increments to 5/9
+    final listScrollable = find.byType(Scrollable).first;
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('toggle_lesson_les_adv_1')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('toggle_lesson_les_adv_1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Review Lesson'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('5/9 Completed'),
+      -300,
+      scrollable: listScrollable,
+    );
+    expect(find.text('5/9 Completed'), findsOneWidget);
+    expect(find.text('Advanced: 1/3'), findsOneWidget);
+
+    // Open lesson reader dialog
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('open_lesson_les_adv_1')),
+      300,
+      scrollable: listScrollable,
+    );
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('open_lesson_les_adv_1')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('open_lesson_les_adv_1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Key Takeaways'), findsOneWidget);
+    expect(
+      find.text('Example: Shipping a Flutter APK + Web Portal'),
+      findsOneWidget,
+    );
+  });
+
+  test(
+      'PracticalExamplesData covers all 7 media types with requirements and attributions',
+      () {
+    expect(PracticalExamplesData.examples.length, 7);
+    final types =
+        PracticalExamplesData.examples.map((e) => e.mediaType).toList();
+    expect(
+      types,
+      containsAll(<String>[
+        'Photographs',
+        'Videos',
+        'Music',
+        'Educational Resources',
+        'Research Papers',
+        'Social Media',
+        'Digital Artwork',
+      ]),
+    );
+    for (final ex in PracticalExamplesData.examples) {
+      expect(ex.licenseRequirements, isNotEmpty);
+      expect(ex.correctAttribution, isNotEmpty);
+      expect(ex.incorrectAttribution, isNotEmpty);
+    }
+  });
+
+  testWidgets(
+      'ApplicationsScreen filters practical examples and updates TASL Attribution Builder',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final router = createAppRouter(initialLocation: AppRoutes.applications);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(LicensiaApp(router: router));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Practical Examples & Attribution'), findsOneWidget);
+    expect(find.text('Photographs'), findsWidgets);
+    expect(find.text('Digital Artwork'), findsWidgets);
+
+    // Filter to Music example
+    await tester.tap(find.byKey(const ValueKey('media_filter_ex_music')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Adding Background Music to a Non-Profit Podcast'),
+      findsOneWidget,
+    );
+    expect(find.text('License Requirements'), findsOneWidget);
+    expect(find.text('Correct Attribution'), findsOneWidget);
+
+    // Update Interactive TASL Attribution Builder
+    final listScrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('builder_title_field')),
+      300,
+      scrollable: listScrollable,
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('builder_title_field')),
+      'Solar Grid Photo',
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('"Solar Grid Photo" by LICENSIA Team'),
+      findsOneWidget,
+    );
   });
 
   testWidgets(

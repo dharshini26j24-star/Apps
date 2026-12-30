@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../features/auth/data/auth_service.dart';
 import '../../features/auth/data/auth_user.dart';
+import '../../features/learning/data/learning_modules_data.dart';
 import '../../features/profile/data/profile_repository.dart';
 import '../../features/profile/data/user_profile.dart';
 import '../services/local_storage_service.dart';
@@ -134,6 +135,32 @@ class AppState extends ChangeNotifier {
     _userProfile = _userProfile.copyWith(learningProgress: progress);
     notifyListeners();
     await _profileRepository.saveProfile(_userProfile);
+  }
+
+  bool isLessonCompleted(String lessonId) {
+    return _userProfile.learningProgress.completedLessonIds.contains(lessonId);
+  }
+
+  Future<void> toggleLessonCompletion(String lessonId) async {
+    final current = _userProfile.learningProgress;
+    final ids = List<String>.from(current.completedLessonIds);
+    final wasCompleted = ids.contains(lessonId);
+    if (wasCompleted) {
+      ids.remove(lessonId);
+    } else {
+      ids.add(lessonId);
+    }
+
+    final total = LearningModulesData.totalLessonCount;
+    final nextHours = (current.hoursLearned + (wasCompleted ? -0.2 : 0.2))
+        .clamp(0.0, 999.0);
+    final updated = current.copyWith(
+      completedLessonIds: ids,
+      completedModules: ids.length,
+      totalModules: total,
+      hoursLearned: double.parse(nextHours.toStringAsFixed(1)),
+    );
+    await updateLearningProgress(updated);
   }
 
   Future<AuthUser> register({

@@ -19,19 +19,21 @@ const List<String> kAvatarPresets = <String>[
   'slate_star',
 ];
 
-/// Tracks module completion and study streak for legal awareness learning.
+/// Tracks module completion, saved lesson IDs, and study streak for learning.
 class LearningProgress {
   const LearningProgress({
     required this.completedModules,
     required this.totalModules,
     required this.streakDays,
     required this.hoursLearned,
+    this.completedLessonIds = const <String>[],
   });
 
   final int completedModules;
   final int totalModules;
   final int streakDays;
   final double hoursLearned;
+  final List<String> completedLessonIds;
 
   double get completionRate =>
       totalModules <= 0 ? 0.0 : (completedModules / totalModules).clamp(0.0, 1.0);
@@ -43,12 +45,14 @@ class LearningProgress {
     int? totalModules,
     int? streakDays,
     double? hoursLearned,
+    List<String>? completedLessonIds,
   }) {
     return LearningProgress(
       completedModules: completedModules ?? this.completedModules,
       totalModules: totalModules ?? this.totalModules,
       streakDays: streakDays ?? this.streakDays,
       hoursLearned: hoursLearned ?? this.hoursLearned,
+      completedLessonIds: completedLessonIds ?? this.completedLessonIds,
     );
   }
 
@@ -57,14 +61,20 @@ class LearningProgress {
         'totalModules': totalModules,
         'streakDays': streakDays,
         'hoursLearned': hoursLearned,
+        'completedLessonIds': completedLessonIds,
       };
 
   factory LearningProgress.fromJson(Map<String, dynamic> json) {
+    final rawIds = json['completedLessonIds'];
+    final lessonIds = rawIds is List
+        ? rawIds.whereType<String>().toList()
+        : const <String>[];
     return LearningProgress(
       completedModules: (json['completedModules'] as num?)?.toInt() ?? 0,
-      totalModules: (json['totalModules'] as num?)?.toInt() ?? 6,
+      totalModules: (json['totalModules'] as num?)?.toInt() ?? 9,
       streakDays: (json['streakDays'] as num?)?.toInt() ?? 0,
       hoursLearned: (json['hoursLearned'] as num?)?.toDouble() ?? 0.0,
+      completedLessonIds: lessonIds,
     );
   }
 }
@@ -272,9 +282,15 @@ class UserProfile {
       notificationsEnabled: true,
       learningProgress: const LearningProgress(
         completedModules: 4,
-        totalModules: 6,
+        totalModules: 9,
         streakDays: 5,
         hoursLearned: 3.5,
+        completedLessonIds: <String>[
+          'les_beg_1',
+          'les_beg_2',
+          'les_beg_3',
+          'les_int_1',
+        ],
       ),
       quizHistory: const <QuizHistoryEntry>[
         QuizHistoryEntry(

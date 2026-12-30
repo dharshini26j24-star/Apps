@@ -11,6 +11,7 @@ import '../../features/compliance/presentation/compliance_screen.dart';
 import '../../features/creative_commons/presentation/cc_comparison_screen.dart';
 import '../../features/creative_commons/presentation/cc_license_detail_screen.dart';
 import '../../features/dashboard/presentation/dashboard_screen.dart';
+import '../../features/learning/presentation/learning_modules_screen.dart';
 import '../../features/licenses/presentation/licenses_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
@@ -58,6 +59,14 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.welcome}) {
         path: AppRoutes.ccCompare,
         name: AppRoutes.ccCompareName,
         builder: (context, state) => const CcComparisonScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.learning,
+        name: AppRoutes.learningName,
+        builder: (context, state) => Scaffold(
+          appBar: AppBar(title: const Text('Learning Modules')),
+          body: const LearningModulesScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.ccDetail,
