@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [aceafef] - 2026-12-30 09:32:06 IST
+
+- **Progression**: `33e3964` --> `2804c0a` --> `aceafef`
+- **Old Commit Hash**: `33e3964`
+- **New Commit Hash**: `aceafef`
+- **Timestamp (IST)**: `2026-12-30 09:32:06 IST`
+- **Commit Message**: `feat(firebase): integrate Auth, Firestore 7-collection CRUD, Storage, Cloud Functions, and security rules`
+
+### Progression Summary
+Added `firebase_storage` (`12.4.10`) and `cloud_functions` (`5.6.2`) alongside `firebase_core`, `firebase_auth`, and `cloud_firestore`, and built `LicensiaDatabaseService`, `FirebaseStorageService`, and `CloudFunctionsService`.
+Implemented complete CRUD operations across all 7 Cloud Firestore collections (`users`, `lessons`, `licences`, `quizzes`, `results`, `bookmarks`, `learning_progress`) with offline mirror fallback, avatar/backup Storage operations, and deployable Node.js Cloud Functions (`syncUserProgress`, `computeAssessmentReport`, `dispatchStudyReminder`, `onQuizResultCreated`).
+Authored production `firestore.rules`, `storage.rules`, `firestore.indexes.json`, and `firebase.json`, wired collection seeding and Storage backup controls into `SettingsScreen`, and verified 0 analyzer issues with all 43 tests passing.
+
+### Keylogger Report
+The keylogger rotated cleanly into the newest log file `2026-12-30__09-00-00.log` (under `Common-Template/setup/keylogger/Windows/logs/`), capturing the second half of Prompt 21 ("results, bookmarks and learning progress. implement complete database operations and security rules") continuing directly from the end of `2026-12-30__08-01-13.log`.
+It also records the user's `commit this` confirmation immediately afterward.
+That activity matches this commit; no files under `setup/` or the keylogger source were modified.
+
+---
+
 ## [33e3964] - 2026-12-30 09:00:59 IST
 
 - **Progression**: `85c7a94` --> `6601829` --> `33e3964`
