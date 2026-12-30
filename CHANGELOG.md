@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [9370154] - 2026-12-30 07:34:58 IST
+
+- **Progression**: `911eda8` --> `ea84aaf` --> `9370154`
+- **Old Commit Hash**: `911eda8`
+- **New Commit Hash**: `9370154`
+- **Timestamp (IST)**: `2026-12-30 07:34:58 IST`
+- **Commit Message**: `feat(quizzes): add MCQ, True/False, and scenario-based quizzes with scoring, explanations, review, and history`
+
+### Progression Summary
+Added `QuizBank` with Multiple-Choice, True/False, and Scenario-Based questions across three assessment packs plus format-specific practice drills (`practice_mcq`, `practice_tf`, `practice_scenario`).
+Built `QuizRunnerScreen` (`/quizzes/:quizId`) with instant answer feedback, legal explanations, automatic scoring, complete Answer Review, and automatic saving into `AppState` Quiz History.
+Built `QuizCenterScreen` (`/quizzes`) with KPI summary cards, format drills, and live Quiz History linked from Dashboard; `flutter analyze` reported 0 issues and all 25 unit and widget tests pass.
+
+### Keylogger Report
+The newest log, `2026-12-30__07-21-30.log` (under `Common-Template/setup/keylogger/Windows/logs/`), records typing Prompt 12 for multiple-choice, true/false, and scenario-based quizzes with automatic scoring, explanations, answer review, and quiz history.
+It shows the `commit` confirmation followed by Prompt 13 beginning to be typed.
+That activity matches this commit; no files under `setup/` or the keylogger source were modified.
+
+---
+
 ## [911eda8] - 2026-12-30 07:30:01 IST
 
 - **Progression**: `9b6fd1a` --> `3689a77` --> `911eda8`
