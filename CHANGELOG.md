@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [b9b5586] - 2026-12-30 10:16:54 IST
+
+- **Progression**: `c5b9e7c` --> `9bed56d` --> `b9b5586`
+- **Old Commit Hash**: `c5b9e7c`
+- **New Commit Hash**: `b9b5586`
+- **Timestamp (IST)**: `2026-12-30 10:16:54 IST`
+- **Commit Message**: `fix(qa): harden Android/Web builds, fix responsive overflows, add validators, security rule and cross-device QA tests`
+
+### Progression Summary
+Hardened Android APK Firebase compatibility (`minSdk = maxOf(flutter.minSdkVersion, 23)` and `multiDexEnabled = true` in `build.gradle.kts`), enabled the mobile browser responsive viewport in `web/index.html`, and fixed real `RenderFlex` overflows caught across narrow Android (`360×800`), Mobile Browser (`390×844`), and Tablet (`768×1024`) in `LearningModulesScreen`, `StatMetricCard`, and `QuizRunnerScreen`.
+Added `LicensiaValidators` (email, strong password, bounded text, XSS script stripping, and Storage path-traversal protection), enforced filename sanitization in `FirebaseStorageService`, and added diagnostic error tracking in `FirebaseInitializer`.
+Added `responsive_navigation_test.dart` (88 route×device checks + 404/deep-link back safety) and `security_and_validation_test.dart` (security rules + Firebase resilience); `flutter analyze` reported 0 issues, all 59 tests pass, and `flutter build web --release` succeeded.
+
+### Keylogger Report
+The keylogger rotated cleanly into `2026-12-30__10-00-00.log` (under `Common-Template/setup/keylogger/Windows/logs/`), recording Prompt 24 to test the entire application across Android, mobile browsers, tablets, and desktops and fix crashes, navigation issues, Firebase errors, and responsive problems with validation, security rules, and unit/widget tests.
+It also shows the `commit` confirmation followed by Prompt 25 starting to be typed.
+That activity matches this commit; no files under `setup/` or the keylogger source were modified.
+
+---
+
 ## [c5b9e7c] - 2026-12-30 09:57:16 IST
 
 - **Progression**: `ac44879` --> `d2538f9` --> `c5b9e7c`
