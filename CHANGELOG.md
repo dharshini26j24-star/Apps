@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [911eda8] - 2026-12-30 07:30:01 IST
+
+- **Progression**: `9b6fd1a` --> `3689a77` --> `911eda8`
+- **Old Commit Hash**: `9b6fd1a`
+- **New Commit Hash**: `911eda8`
+- **Timestamp (IST)**: `2026-12-30 07:30:01 IST`
+- **Commit Message**: `feat(learning): add practical media examples, TASL builder, and 3-tier learning modules with saved progress`
+
+### Progression Summary
+Added `PracticalExamplesData` and `AttributionBuilderCard` in `ApplicationsScreen`, covering Photographs, Videos, Music, Educational Resources, Research Papers, Social Media, and Digital Artwork with license rules, correct vs. incorrect attribution, and a live TASL generator.
+Added `LearningModulesData` and `LearningModulesScreen` (wired to `/compliance` and `/learning`) with Beginner, Intermediate, and Advanced modules (9 lessons), visual illustrations, practical examples, and lesson reader dialogs.
+Extended `LearningProgress` and `AppState` with persistent `completedLessonIds` tracking; `flutter analyze` reported 0 issues and all 23 unit and widget tests pass.
+
+### Keylogger Report
+The newest log, `2026-12-30__07-21-30.log` (under `Common-Template/setup/keylogger/Windows/logs/`), records typing Prompt 11 for Beginner, Intermediate, and Advanced learning modules with completion tracking and progress saving.
+It also shows the `commit` confirmation followed by Prompt 12 starting to be typed.
+That activity matches this commit; no files under `setup/` or the keylogger source were modified.
+
+---
+
 ## [9b6fd1a] - 2026-12-29 22:18:17 IST
 
 - **Progression**: `07929bc` --> `9445369` --> `9b6fd1a`
