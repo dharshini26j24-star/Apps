@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [440d8dc] - 2026-12-30 08:25:53 IST
+
+- **Progression**: `c5e2607` --> `e7e2164` --> `440d8dc`
+- **Old Commit Hash**: `c5e2607`
+- **New Commit Hash**: `440d8dc`
+- **Timestamp (IST)**: `2026-12-30 08:25:53 IST`
+- **Commit Message**: `feat(a11y): add Text-to-Speech, adjustable font sizes, WCAG high-contrast themes, screen-reader semantics, and voice navigation`
+
+### Progression Summary
+Added `flutter_tts` (`4.2.5`), `TtsService` (auto-switching `en-US` and `ta-IN` with adjustable rate), and reusable `SpeakButton` across Lessons, Quizzes, Creative Commons Detail, Knowledge Centre, and Settings.
+Added global persisted adjustable font scaling (`85%–140%` via `MediaQuery.textScaler`), WCAG AAA `highContrastLight` and `highContrastDark` themes in `LicensiaTheme`, and screen-reader `Semantics` landmarks.
+Built `VoiceCommandRouter` and `showVoiceNavigationDialog` supporting English and Tamil spoken navigation commands with TTS confirmation; `flutter analyze` reported 0 issues and all 35 tests pass.
+
+### Keylogger Report
+The newest log, `2026-12-30__08-01-13.log` (under `Common-Template/setup/keylogger/Windows/logs/`), records typing Prompt 17 for text-to-speech, adjustable font sizes, screen-reader support, accessible colour contrast, and voice-friendly navigation.
+It also shows the `commit this` confirmation followed by Prompt 18 beginning to be typed.
+That activity matches this commit; no files under `setup/` or the keylogger source were modified.
+
+---
+
 ## [c5e2607] - 2026-12-30 08:19:49 IST
 
 - **Progression**: `15bc227` --> `dd97b52` --> `c5e2607`
