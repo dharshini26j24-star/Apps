@@ -688,6 +688,16 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
                                     context.push(AppRoutes.recommendations),
                               ),
                               LicensiaButton(
+                                key: const ValueKey(
+                                  'dashboard_knowledge_btn',
+                                ),
+                                label: 'Knowledge Centre',
+                                icon: Icons.search_rounded,
+                                variant: LicensiaButtonVariant.secondary,
+                                onPressed: () =>
+                                    context.push(AppRoutes.knowledge),
+                              ),
+                              LicensiaButton(
                                 label: 'Profile',
                                 icon: Icons.person_outline_rounded,
                                 variant: LicensiaButtonVariant.outline,

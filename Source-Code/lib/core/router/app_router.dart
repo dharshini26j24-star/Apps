@@ -12,6 +12,7 @@ import '../../features/compliance/presentation/compliance_screen.dart';
 import '../../features/creative_commons/presentation/cc_comparison_screen.dart';
 import '../../features/creative_commons/presentation/cc_license_detail_screen.dart';
 import '../../features/dashboard/presentation/dashboard_screen.dart';
+import '../../features/knowledge/presentation/knowledge_centre_screen.dart';
 import '../../features/learning/presentation/learning_modules_screen.dart';
 import '../../features/licenses/presentation/licenses_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
@@ -97,6 +98,11 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.welcome}) {
         path: AppRoutes.recommendations,
         name: AppRoutes.recommendationsName,
         builder: (context, state) => const RecommendationsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.knowledge,
+        name: AppRoutes.knowledgeName,
+        builder: (context, state) => const KnowledgeCentreScreen(),
       ),
       GoRoute(
         path: AppRoutes.ccDetail,

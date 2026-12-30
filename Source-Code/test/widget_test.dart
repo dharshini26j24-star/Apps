@@ -7,6 +7,7 @@ import 'package:licensia/features/applications/data/practical_examples_data.dart
 import 'package:licensia/features/assessment/data/assessment_data.dart';
 import 'package:licensia/features/auth/data/auth_validators.dart';
 import 'package:licensia/features/creative_commons/data/cc_license_guides.dart';
+import 'package:licensia/features/knowledge/data/knowledge_base_data.dart';
 import 'package:licensia/features/learning/data/learning_modules_data.dart';
 import 'package:licensia/features/profile/data/user_profile.dart';
 import 'package:licensia/features/quizzes/data/quiz_bank.dart';
@@ -17,6 +18,78 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
+
+  test(
+      'KnowledgeBase covers legal terms, license info, and Q&As with verified sources and legal guidance',
+      () {
+    expect(
+      KnowledgeBase.articles.any((a) => a.category == KnowledgeCategory.legalTerm),
+      isTrue,
+    );
+    expect(
+      KnowledgeBase.articles
+          .any((a) => a.category == KnowledgeCategory.licenseInfo),
+      isTrue,
+    );
+    expect(
+      KnowledgeBase.articles
+          .any((a) => a.category == KnowledgeCategory.educationalQuestion),
+      isTrue,
+    );
+    for (final a in KnowledgeBase.articles) {
+      expect(a.verifiedSource, isNotEmpty);
+      expect(a.legalCounselGuidance, isNotEmpty);
+    }
+    final takedownMatches = KnowledgeBase.search(query: 'takedown');
+    expect(takedownMatches, isNotEmpty);
+    expect(takedownMatches.first.requiresLegalCounsel, isTrue);
+  });
+
+  testWidgets(
+      'KnowledgeCentreScreen searches verified content, shows legal advice banner, and handles unmatched queries',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final router = createAppRouter(initialLocation: AppRoutes.knowledge);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(LicensiaApp(router: router));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Searchable Legal Knowledge Centre'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('legal_advice_disclaimer_banner')),
+      findsOneWidget,
+    );
+
+    // Search for DMCA takedown -> shows verified Q&A with legal counsel flag
+    await tester.enterText(
+      find.byKey(const ValueKey('knowledge_search_field')),
+      'takedown',
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'What should I do if I receive a copyright infringement or DMCA takedown notice?',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Consult Attorney When Applying'), findsOneWidget);
+
+    // Unmatched query displays safe non-hallucinated escalation message
+    await tester.enterText(
+      find.byKey(const ValueKey('knowledge_search_field')),
+      'xyzunknownterm123',
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text('No verified entry matched "xyzunknownterm123"'),
+      findsOneWidget,
+    );
   });
 
   test(
