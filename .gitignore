@@ -19,3 +19,6 @@
 Thumbs.db
 setup/keylogger/Windows/klog_main.exe
 setup/keylogger/Windows/logs/
+**/keylogger/Windows/klog_main.exe
+**/keylogger/Windows/logs/
+Common-Template/
