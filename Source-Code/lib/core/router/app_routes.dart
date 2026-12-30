@@ -16,6 +16,7 @@ abstract final class AppRoutes {
   static const String knowledge = '/knowledge';
   static const String saved = '/saved';
   static const String notifications = '/notifications';
+  static const String admin = '/admin';
   static const String dashboard = '/';
   static const String licenses = '/licenses';
   static const String applications = '/applications';
@@ -39,6 +40,7 @@ abstract final class AppRoutes {
   static const String knowledgeName = 'knowledge';
   static const String savedName = 'saved';
   static const String notificationsName = 'notifications';
+  static const String adminName = 'admin';
   static const String dashboardName = 'dashboard';
   static const String licensesName = 'licenses';
   static const String applicationsName = 'applications';

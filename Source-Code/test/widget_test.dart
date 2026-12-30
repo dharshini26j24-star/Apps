@@ -13,8 +13,10 @@ import 'package:licensia/core/services/tts_service.dart';
 import 'package:licensia/core/services/voice_command_router.dart';
 import 'package:licensia/core/state/app_state.dart';
 import 'package:licensia/core/theme/app_theme.dart';
+import 'package:licensia/features/admin/data/admin_models.dart';
 import 'package:licensia/features/applications/data/practical_examples_data.dart';
 import 'package:licensia/features/assessment/data/assessment_data.dart';
+import 'package:licensia/features/auth/data/auth_user.dart';
 import 'package:licensia/features/auth/data/auth_validators.dart';
 import 'package:licensia/features/creative_commons/data/cc_license_guides.dart';
 import 'package:licensia/features/knowledge/data/knowledge_base_data.dart';
@@ -29,6 +31,215 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
+
+  test(
+      'RBAC blocks unauthorized admin mutations and lets authorized admins manage users, lessons, licences, materials, and quizzes',
+      () async {
+    final state = AppState();
+    await state.initialize();
+
+    // Unauthorized learner cannot access or mutate admin workspace
+    expect(state.isAdminAuthorized, isFalse);
+    expect(
+      () => state.deleteAdminUser('lrn_003'),
+      throwsA(isA<StateError>()),
+    );
+    expect(
+      state.authorizeAdminSession(
+        email: 'learner@licensia.org',
+        passcode: 'wrong',
+      ),
+      isFalse,
+    );
+
+    // Authorized administrator credentials unlock RBAC portal
+    expect(
+      state.authorizeAdminSession(
+        email: 'admin@licensia.org',
+        passcode: 'Admin@Licensia2026',
+      ),
+      isTrue,
+    );
+    expect(state.isAdminAuthorized, isTrue);
+
+    // Manage Users
+    await state.upsertAdminUser(
+      const AdminUserRecord(
+        uid: 'usr_new_1',
+        name: 'Suresh Menon',
+        email: 'suresh@licensia.org',
+        role: UserRole.moderator,
+        isActive: true,
+        completedLessons: 2,
+        lastActiveAt: '2026-12-30',
+      ),
+    );
+    expect(
+      state.adminWorkspace.users.any((u) => u.uid == 'usr_new_1'),
+      isTrue,
+    );
+
+    // Manage Lessons
+    await state.upsertManagedLesson(
+      const ManagedLessonRecord(
+        id: 'les_adm_1',
+        title: 'AI Training Data & Open Licences',
+        level: 'Advanced',
+        durationMinutes: 7,
+        summary: 'How CC 4.0 and copyright apply to datasets.',
+      ),
+    );
+    expect(
+      state.adminWorkspace.lessons.any((l) => l.id == 'les_adm_1'),
+      isTrue,
+    );
+
+    // Manage Licences
+    await state.upsertManagedLicence(
+      const ManagedLicenceRecord(
+        slug: 'cc0-1-0',
+        code: 'CC0 1.0',
+        fullName: 'Public Domain Dedication',
+        allowsCommercial: true,
+        allowsAdaptations: true,
+        shortSummary: 'Waives copyright worldwide to the fullest extent.',
+      ),
+    );
+    expect(
+      state.adminWorkspace.licences.any((l) => l.slug == 'cc0-1-0'),
+      isTrue,
+    );
+
+    // Manage Learning Materials
+    await state.upsertLearningMaterial(
+      const LearningMaterialRecord(
+        id: 'mat_new_1',
+        title: 'Educator OER Checklist',
+        format: 'PDF Guide',
+        topic: 'Education',
+        language: 'English & Tamil',
+        storagePath: 'lesson_assets/oer_checklist.pdf',
+      ),
+    );
+    expect(
+      state.adminWorkspace.materials.any((m) => m.id == 'mat_new_1'),
+      isTrue,
+    );
+
+    // Manage Quiz Questions
+    await state.upsertManagedQuizQuestion(
+      const ManagedQuizQuestionRecord(
+        id: 'qq_new_1',
+        packTitle: 'Admin Curated Bank',
+        questionType: 'True / False',
+        prompt: 'CC0 requires attribution by law.',
+        correctAnswer: 'False',
+        explanation: 'CC0 waives attribution requirements worldwide.',
+      ),
+    );
+    expect(
+      state.adminWorkspace.quizQuestions.any((q) => q.id == 'qq_new_1'),
+      isTrue,
+    );
+    expect(state.adminWorkspace.auditLog.length, greaterThanOrEqualTo(6));
+
+    // Lock portal restores RBAC gate
+    state.lockAdminSession();
+    expect(state.isAdminAuthorized, isFalse);
+
+    expect(
+      VoiceCommandRouter.resolveCommand('open admin portal')?.routePath,
+      AppRoutes.admin,
+    );
+    state.dispose();
+  });
+
+  testWidgets(
+      'AdminDashboardScreen enforces RBAC gate and lets authorized admin add lessons, licences, materials, and quiz questions',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final router = createAppRouter(initialLocation: AppRoutes.admin);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(LicensiaApp(router: router));
+    await tester.pumpAndSettle();
+
+    // 1. Blocked by RBAC gate initially; invalid credentials rejected
+    expect(find.text('Restricted Administrator Portal'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const ValueKey('admin_email_field')),
+      'learner@licensia.org',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('admin_passcode_field')),
+      'badpass',
+    );
+    await tester.tap(find.byKey(const ValueKey('admin_unlock_btn')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('admin_gate_error')), findsOneWidget);
+
+    // 2. Authorized admin unlocks the dashboard
+    await tester.enterText(
+      find.byKey(const ValueKey('admin_email_field')),
+      'admin@licensia.org',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('admin_passcode_field')),
+      'Admin@Licensia2026',
+    );
+    await tester.tap(find.byKey(const ValueKey('admin_unlock_btn')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Secure Administrator Dashboard'), findsOneWidget);
+    expect(find.text('User & Role Management'), findsOneWidget);
+
+    // 3. Switch to Lessons tab and add a new lesson
+    await tester.tap(find.byKey(const ValueKey('admin_tab_lessons')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('admin_add_lesson_btn')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('admin_dialog_field_1')),
+      'Open Educational Resources Law',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('admin_dialog_field_2')),
+      'Advanced',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('admin_dialog_field_3')),
+      'Best practices for publishing OER under CC BY.',
+    );
+    await tester.tap(find.byKey(const ValueKey('admin_dialog_save_btn')));
+    await tester.pumpAndSettle();
+    expect(find.text('Open Educational Resources Law'), findsOneWidget);
+
+    // 4. Switch to Licences, Materials, Quizzes, and Audit Log tabs
+    await tester.tap(find.byKey(const ValueKey('admin_tab_licences')));
+    await tester.pumpAndSettle();
+    expect(find.text('Licence Information Catalog'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('admin_tab_materials')));
+    await tester.pumpAndSettle();
+    expect(find.text('Learning Materials & Storage Assets'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('admin_tab_quizzes')));
+    await tester.pumpAndSettle();
+    expect(find.text('Quiz Questions Bank Management'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('admin_tab_audit')));
+    await tester.pumpAndSettle();
+    expect(find.text('Administrator Audit Trail'), findsOneWidget);
+
+    // 5. Lock portal returns to RBAC gate
+    await tester.tap(find.byKey(const ValueKey('admin_lock_btn')));
+    await tester.pumpAndSettle();
+    expect(find.text('Restricted Administrator Portal'), findsOneWidget);
   });
 
   test(

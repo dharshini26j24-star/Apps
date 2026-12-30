@@ -530,6 +530,18 @@ class SettingsScreen extends StatelessWidget {
                       ),
                       const Divider(height: 12),
                       ListTile(
+                        key: const ValueKey('settings_admin_portal_tile'),
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.admin_panel_settings_outlined),
+                        title: const Text('Administrator Portal (RBAC)'),
+                        subtitle: Text(
+                          'Separate role-protected console for users, lessons, licences, materials & quizzes • Role: ${appState.currentRoleLabel}',
+                        ),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => context.push(AppRoutes.admin),
+                      ),
+                      const Divider(height: 12),
+                      ListTile(
                         contentPadding: EdgeInsets.zero,
                         leading: const Icon(Icons.info_outline_rounded),
                         title: const Text('LICENSIA Introduction'),

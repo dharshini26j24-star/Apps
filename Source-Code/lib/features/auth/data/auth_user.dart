@@ -1,3 +1,31 @@
+/// Role-based access levels across LICENSIA.
+enum UserRole { learner, moderator, admin }
+
+extension UserRoleX on UserRole {
+  String get label {
+    switch (this) {
+      case UserRole.learner:
+        return 'Learner';
+      case UserRole.moderator:
+        return 'Content Moderator';
+      case UserRole.admin:
+        return 'Administrator';
+    }
+  }
+
+  static UserRole fromName(String? raw) {
+    switch (raw?.toLowerCase()) {
+      case 'admin':
+      case 'administrator':
+        return UserRole.admin;
+      case 'moderator':
+        return UserRole.moderator;
+      default:
+        return UserRole.learner;
+    }
+  }
+}
+
 /// Authenticated or guest user model shared across LICENSIA.
 class AuthUser {
   const AuthUser({
@@ -7,6 +35,7 @@ class AuthUser {
     required this.emailVerified,
     required this.isGuest,
     required this.provider,
+    this.role = UserRole.learner,
   });
 
   final String uid;
@@ -15,6 +44,11 @@ class AuthUser {
   final bool emailVerified;
   final bool isGuest;
   final String provider;
+  final UserRole role;
+
+  bool get isAdmin => !isGuest && role == UserRole.admin;
+  bool get canManageContent =>
+      !isGuest && (role == UserRole.admin || role == UserRole.moderator);
 
   AuthUser copyWith({
     String? uid,
@@ -23,6 +57,7 @@ class AuthUser {
     bool? emailVerified,
     bool? isGuest,
     String? provider,
+    UserRole? role,
   }) {
     return AuthUser(
       uid: uid ?? this.uid,
@@ -31,6 +66,7 @@ class AuthUser {
       emailVerified: emailVerified ?? this.emailVerified,
       isGuest: isGuest ?? this.isGuest,
       provider: provider ?? this.provider,
+      role: role ?? this.role,
     );
   }
 
@@ -41,6 +77,7 @@ class AuthUser {
         'emailVerified': emailVerified,
         'isGuest': isGuest,
         'provider': provider,
+        'role': role.name,
       };
 
   factory AuthUser.fromJson(Map<String, dynamic> json) {
@@ -51,6 +88,7 @@ class AuthUser {
       emailVerified: (json['emailVerified'] as bool?) ?? false,
       isGuest: (json['isGuest'] as bool?) ?? false,
       provider: (json['provider'] as String?) ?? 'local-fallback',
+      role: UserRoleX.fromName(json['role'] as String?),
     );
   }
 }

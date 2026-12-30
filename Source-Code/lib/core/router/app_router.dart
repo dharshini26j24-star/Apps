@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app.dart' show RainWaterApp;
+import '../../features/admin/presentation/admin_dashboard_screen.dart';
 import '../../features/applications/presentation/applications_screen.dart';
 import '../../features/assessment/presentation/assessment_screen.dart';
 import '../../features/auth/presentation/forgot_password_screen.dart';
@@ -115,6 +116,11 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.welcome}) {
         path: AppRoutes.notifications,
         name: AppRoutes.notificationsName,
         builder: (context, state) => const NotificationsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.admin,
+        name: AppRoutes.adminName,
+        builder: (context, state) => const AdminDashboardScreen(),
       ),
       GoRoute(
         path: AppRoutes.ccDetail,

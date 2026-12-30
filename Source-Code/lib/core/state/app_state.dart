@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/admin/data/admin_models.dart';
+import '../../features/admin/data/admin_repository.dart';
 import '../../features/assessment/data/assessment_data.dart';
 import '../../features/auth/data/auth_service.dart';
 import '../../features/auth/data/auth_user.dart';
@@ -28,6 +30,7 @@ class AppState extends ChangeNotifier {
     LicensiaDatabaseService? databaseService,
     FirebaseStorageService? storageService,
     CloudFunctionsService? functionsService,
+    AdminRepository? adminRepository,
   })  : _storage = storage ?? LocalStorageService(),
         _authService = authService ?? AuthService(storage: storage),
         _profileRepository =
@@ -39,6 +42,7 @@ class AppState extends ChangeNotifier {
         _storageService =
             storageService ?? FirebaseStorageService(storage: storage),
         _functionsService = functionsService ?? CloudFunctionsService(),
+        _adminRepository = adminRepository ?? AdminRepository(storage: storage),
         _cloudSyncService =
             cloudSyncService ?? CloudSyncService(storage: storage);
 
@@ -49,6 +53,7 @@ class AppState extends ChangeNotifier {
   final LicensiaDatabaseService _databaseService;
   final FirebaseStorageService _storageService;
   final CloudFunctionsService _functionsService;
+  final AdminRepository _adminRepository;
   final CloudSyncService _cloudSyncService;
 
   ThemeMode _themeMode = ThemeMode.system;
@@ -69,6 +74,8 @@ class AppState extends ChangeNotifier {
   double _speechRate = 0.5;
   NotificationPreferences _notificationPrefs = const NotificationPreferences();
   Set<String> _readNotificationIds = <String>{};
+  AdminWorkspaceState _adminWorkspace = AdminRepository.buildSeededWorkspace();
+  String? _authorizedAdminEmail;
   bool _initialized = false;
 
   ThemeMode get themeMode => _themeMode;
@@ -117,6 +124,20 @@ class AppState extends ChangeNotifier {
   LicensiaDatabaseService get databaseService => _databaseService;
   FirebaseStorageService get storageService => _storageService;
   CloudFunctionsService get functionsService => _functionsService;
+  AdminWorkspaceState get adminWorkspace => _adminWorkspace;
+  bool get isAdminAuthorized =>
+      _authorizedAdminEmail != null ||
+      AdminRepository.hasAdminRole(_currentUser);
+  String get adminActorEmail =>
+      _authorizedAdminEmail ??
+      (_currentUser != null && AdminRepository.hasAdminRole(_currentUser)
+          ? _currentUser!.email
+          : '');
+  String get currentRoleLabel => isAdminAuthorized
+      ? UserRole.admin.label
+      : (_currentUser?.isGuest == true
+          ? 'Guest'
+          : (_currentUser?.role.label ?? UserRole.learner.label));
   String get authProviderLabel =>
       isUsingFirebase ? 'Firebase Auth' : 'Firebase Ready (Offline Mode)';
   bool get isInitialized => _initialized;
@@ -144,6 +165,7 @@ class AppState extends ChangeNotifier {
           )
         : NotificationPreferences.fromJson(notifRaw);
     _readNotificationIds = (await _storage.getReadNotificationIds()).toSet();
+    _adminWorkspace = await _adminRepository.loadWorkspace();
     _offlineLessons = await _offlineLessonStorage.loadAll();
     final syncMeta = await _cloudSyncService.loadSyncMeta();
     final detectedOnline = await _cloudSyncService.checkOnline();
@@ -641,7 +663,205 @@ class AppState extends ChangeNotifier {
     return updated?.emailVerified ?? false;
   }
 
+  /// Authorizes an administrator session using RBAC credentials.
+  bool authorizeAdminSession({
+    required String email,
+    required String passcode,
+  }) {
+    if (!AdminRepository.verifyAdminCredentials(
+      email: email,
+      passcode: passcode,
+    )) {
+      return false;
+    }
+    _authorizedAdminEmail = email.trim().toLowerCase();
+    _appendAdminAudit('Admin Login', 'Unlocked secure administrator portal');
+    notifyListeners();
+    _adminRepository.saveWorkspace(_adminWorkspace);
+    return true;
+  }
+
+  /// Locks the administrator portal session.
+  void lockAdminSession() {
+    if (_authorizedAdminEmail != null) {
+      _appendAdminAudit('Admin Logout', 'Locked secure administrator portal');
+    }
+    _authorizedAdminEmail = null;
+    if (_currentUser?.isAdmin == true) {
+      _currentUser = _currentUser!.copyWith(role: UserRole.learner);
+    }
+    notifyListeners();
+    _adminRepository.saveWorkspace(_adminWorkspace);
+  }
+
+  void _requireAdmin() {
+    if (!isAdminAuthorized) {
+      throw StateError('Access Denied: Administrator role required.');
+    }
+  }
+
+  void _appendAdminAudit(String action, String target) {
+    final now = DateTime.now();
+    final stamp =
+        '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} '
+        '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+    final entry = AdminAuditEntry(
+      id: 'aud_${now.millisecondsSinceEpoch}',
+      actorEmail: adminActorEmail.isEmpty ? 'admin@licensia.org' : adminActorEmail,
+      action: action,
+      target: target,
+      timestamp: stamp,
+    );
+    _adminWorkspace = _adminWorkspace.copyWith(
+      auditLog: <AdminAuditEntry>[entry, ..._adminWorkspace.auditLog],
+    );
+  }
+
+  Future<void> upsertAdminUser(AdminUserRecord record) async {
+    _requireAdmin();
+    final list = List<AdminUserRecord>.from(_adminWorkspace.users);
+    final idx = list.indexWhere((u) => u.uid == record.uid);
+    if (idx >= 0) {
+      list[idx] = record;
+    } else {
+      list.insert(0, record);
+    }
+    _adminWorkspace = _adminWorkspace.copyWith(users: list);
+    _appendAdminAudit(
+      idx >= 0 ? 'Updated User' : 'Added User',
+      '${record.email} (${record.role.label}, ${record.isActive ? 'Active' : 'Suspended'})',
+    );
+    notifyListeners();
+    await _adminRepository.saveWorkspace(_adminWorkspace);
+  }
+
+  Future<void> deleteAdminUser(String uid) async {
+    _requireAdmin();
+    final updated =
+        _adminWorkspace.users.where((u) => u.uid != uid).toList();
+    _adminWorkspace = _adminWorkspace.copyWith(users: updated);
+    _appendAdminAudit('Deleted User', uid);
+    notifyListeners();
+    await _adminRepository.saveWorkspace(_adminWorkspace);
+  }
+
+  Future<void> upsertManagedLesson(ManagedLessonRecord lesson) async {
+    _requireAdmin();
+    final list = List<ManagedLessonRecord>.from(_adminWorkspace.lessons);
+    final idx = list.indexWhere((l) => l.id == lesson.id);
+    if (idx >= 0) {
+      list[idx] = lesson;
+    } else {
+      list.insert(0, lesson);
+    }
+    _adminWorkspace = _adminWorkspace.copyWith(lessons: list);
+    _appendAdminAudit(
+      idx >= 0 ? 'Updated Lesson' : 'Created Lesson',
+      '${lesson.title} (${lesson.level})',
+    );
+    notifyListeners();
+    await _adminRepository.saveWorkspace(_adminWorkspace);
+  }
+
+  Future<void> deleteManagedLesson(String id) async {
+    _requireAdmin();
+    final updated =
+        _adminWorkspace.lessons.where((l) => l.id != id).toList();
+    _adminWorkspace = _adminWorkspace.copyWith(lessons: updated);
+    _appendAdminAudit('Deleted Lesson', id);
+    notifyListeners();
+    await _adminRepository.saveWorkspace(_adminWorkspace);
+  }
+
+  Future<void> upsertManagedLicence(ManagedLicenceRecord licence) async {
+    _requireAdmin();
+    final list = List<ManagedLicenceRecord>.from(_adminWorkspace.licences);
+    final idx = list.indexWhere((l) => l.slug == licence.slug);
+    if (idx >= 0) {
+      list[idx] = licence;
+    } else {
+      list.insert(0, licence);
+    }
+    _adminWorkspace = _adminWorkspace.copyWith(licences: list);
+    _appendAdminAudit(
+      idx >= 0 ? 'Updated Licence' : 'Created Licence',
+      '${licence.code} — ${licence.fullName}',
+    );
+    notifyListeners();
+    await _adminRepository.saveWorkspace(_adminWorkspace);
+  }
+
+  Future<void> deleteManagedLicence(String slug) async {
+    _requireAdmin();
+    final updated =
+        _adminWorkspace.licences.where((l) => l.slug != slug).toList();
+    _adminWorkspace = _adminWorkspace.copyWith(licences: updated);
+    _appendAdminAudit('Deleted Licence', slug);
+    notifyListeners();
+    await _adminRepository.saveWorkspace(_adminWorkspace);
+  }
+
+  Future<void> upsertLearningMaterial(LearningMaterialRecord material) async {
+    _requireAdmin();
+    final list = List<LearningMaterialRecord>.from(_adminWorkspace.materials);
+    final idx = list.indexWhere((m) => m.id == material.id);
+    if (idx >= 0) {
+      list[idx] = material;
+    } else {
+      list.insert(0, material);
+    }
+    _adminWorkspace = _adminWorkspace.copyWith(materials: list);
+    _appendAdminAudit(
+      idx >= 0 ? 'Updated Material' : 'Published Material',
+      '${material.title} (${material.format})',
+    );
+    notifyListeners();
+    await _adminRepository.saveWorkspace(_adminWorkspace);
+  }
+
+  Future<void> deleteLearningMaterial(String id) async {
+    _requireAdmin();
+    final updated =
+        _adminWorkspace.materials.where((m) => m.id != id).toList();
+    _adminWorkspace = _adminWorkspace.copyWith(materials: updated);
+    _appendAdminAudit('Deleted Material', id);
+    notifyListeners();
+    await _adminRepository.saveWorkspace(_adminWorkspace);
+  }
+
+  Future<void> upsertManagedQuizQuestion(
+    ManagedQuizQuestionRecord question,
+  ) async {
+    _requireAdmin();
+    final list =
+        List<ManagedQuizQuestionRecord>.from(_adminWorkspace.quizQuestions);
+    final idx = list.indexWhere((q) => q.id == question.id);
+    if (idx >= 0) {
+      list[idx] = question;
+    } else {
+      list.insert(0, question);
+    }
+    _adminWorkspace = _adminWorkspace.copyWith(quizQuestions: list);
+    _appendAdminAudit(
+      idx >= 0 ? 'Updated Quiz Question' : 'Added Quiz Question',
+      '${question.questionType}: ${question.prompt}',
+    );
+    notifyListeners();
+    await _adminRepository.saveWorkspace(_adminWorkspace);
+  }
+
+  Future<void> deleteManagedQuizQuestion(String id) async {
+    _requireAdmin();
+    final updated =
+        _adminWorkspace.quizQuestions.where((q) => q.id != id).toList();
+    _adminWorkspace = _adminWorkspace.copyWith(quizQuestions: updated);
+    _appendAdminAudit('Deleted Quiz Question', id);
+    notifyListeners();
+    await _adminRepository.saveWorkspace(_adminWorkspace);
+  }
+
   Future<void> signOut() async {
+    _authorizedAdminEmail = null;
     await _authService.signOut();
     _currentUser = null;
     notifyListeners();

@@ -81,6 +81,11 @@ abstract final class VoiceCommandRouter {
       labelEn: 'Settings & Accessibility',
       labelTa: 'அமைப்புகள்',
     ),
+    VoiceNavigationMatch(
+      routePath: AppRoutes.admin,
+      labelEn: 'Administrator Portal',
+      labelTa: 'நிர்வாக தளம்',
+    ),
   ];
 
   static VoiceNavigationMatch? resolveCommand(String rawCommand) {
@@ -119,6 +124,9 @@ abstract final class VoiceCommandRouter {
     }
     if (text.contains('profile') || text.contains('சுயவிவர')) {
       return quickCommands[11];
+    }
+    if (text.contains('admin') || text.contains('நிர்வாக')) {
+      return quickCommands[13];
     }
     if (text.contains('setting') || text.contains('accessib') || text.contains('font') || text.contains('அமைப்பு')) {
       return quickCommands[12];
