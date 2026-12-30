@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [ac44879] - 2026-12-30 09:49:37 IST
+
+- **Progression**: `aceafef` --> `5579bf0` --> `ac44879`
+- **Old Commit Hash**: `aceafef`
+- **New Commit Hash**: `ac44879`
+- **Timestamp (IST)**: `2026-12-30 09:49:37 IST`
+- **Commit Message**: `feat(admin): add separate RBAC-protected administrator dashboard for users, lessons, licences, materials, and quizzes`
+
+### Progression Summary
+Added `UserRole` (`learner`, `moderator`, `admin`) to `AuthUser`, built `AdminRepository` and `admin_models.dart`, and enforced `_requireAdmin()` guards in `AppState` so unauthorized learners or guests cannot access or mutate admin resources.
+Built the separate top-level `AdminDashboardScreen` (`/admin`) behind an RBAC sign-in gate with a Lock Portal control, 5 KPI overview cards, 6 management tabs (Users, Lessons, Licences, Learning Materials, Quiz Questions, and Audit Log), and stateful CRUD dialogs.
+Wired `/admin` into `AppRoutes`, `AppRouter`, `SettingsScreen`, and `VoiceCommandRouter`, and added RBAC unit and widget tests; `flutter analyze` reported 0 issues and all 45 tests pass.
+
+### Keylogger Report
+The newest log, `2026-12-30__09-00-00.log` (under `Common-Template/setup/keylogger/Windows/logs/`), records typing Prompt 22 to create a separate secure administrator dashboard with role-based access allowing authorized administrators to manage users, lessons, licence information, learning materials, and quiz questions.
+It also captures the user's `commit it` confirmation in Visual Studio Code right after verification.
+That activity matches this commit; no files under `setup/` or the keylogger source were modified.
+
+---
+
 ## [aceafef] - 2026-12-30 09:32:06 IST
 
 - **Progression**: `33e3964` --> `2804c0a` --> `aceafef`
