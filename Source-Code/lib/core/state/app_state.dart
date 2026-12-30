@@ -8,6 +8,7 @@ import '../../features/profile/data/profile_repository.dart';
 import '../../features/profile/data/user_profile.dart';
 import '../localization/app_localizations.dart';
 import '../services/local_storage_service.dart';
+import '../services/tts_service.dart';
 
 /// Root application state for LICENSIA.
 /// Manages theme preference, workspace context, auth session, and user profile.
@@ -29,6 +30,9 @@ class AppState extends ChangeNotifier {
   String _workspaceName = 'Default Organization';
   AuthUser? _currentUser;
   UserProfile _userProfile = UserProfile.starter();
+  double _fontScale = 1.0;
+  bool _highContrast = false;
+  double _speechRate = 0.5;
   bool _initialized = false;
 
   ThemeMode get themeMode => _themeMode;
@@ -36,6 +40,9 @@ class AppState extends ChangeNotifier {
       ? AppLanguage.tamil
       : AppLanguage.english;
   bool get isTamil => language == AppLanguage.tamil;
+  double get fontScale => _fontScale;
+  bool get highContrast => _highContrast;
+  double get speechRate => _speechRate;
   String get workspaceName => _workspaceName;
   AuthUser? get currentUser => _currentUser;
   UserProfile get userProfile => _userProfile;
@@ -66,6 +73,11 @@ class AppState extends ChangeNotifier {
       fallbackEmail: _currentUser?.email,
     );
     _workspaceName = _userProfile.organization;
+    final a11y = await _storage.getAccessibilityPrefs();
+    _fontScale = ((a11y['fontScale'] as num?)?.toDouble() ?? 1.0).clamp(0.85, 1.45);
+    _highContrast = (a11y['highContrast'] as bool?) ?? false;
+    _speechRate = ((a11y['speechRate'] as num?)?.toDouble() ?? 0.5).clamp(0.3, 1.0);
+    await TtsService.instance.setSpeechRate(_speechRate);
     _initialized = true;
     notifyListeners();
   }
@@ -83,6 +95,38 @@ class AppState extends ChangeNotifier {
     _userProfile = _userProfile.copyWith(preferredLanguage: target);
     notifyListeners();
     await _profileRepository.saveProfile(_userProfile);
+  }
+
+  Future<void> setFontScale(double scale) async {
+    final clamped = scale.clamp(0.85, 1.45);
+    if ((_fontScale - clamped).abs() < 0.005) return;
+    _fontScale = clamped;
+    notifyListeners();
+    await _persistAccessibility();
+  }
+
+  Future<void> setHighContrast(bool enabled) async {
+    if (_highContrast == enabled) return;
+    _highContrast = enabled;
+    notifyListeners();
+    await _persistAccessibility();
+  }
+
+  Future<void> setSpeechRate(double rate) async {
+    final clamped = rate.clamp(0.3, 1.0);
+    if ((_speechRate - clamped).abs() < 0.005) return;
+    _speechRate = clamped;
+    notifyListeners();
+    await TtsService.instance.setSpeechRate(_speechRate);
+    await _persistAccessibility();
+  }
+
+  Future<void> _persistAccessibility() async {
+    await _storage.saveAccessibilityPrefs(
+      fontScale: _fontScale,
+      highContrast: _highContrast,
+      speechRate: _speechRate,
+    );
   }
 
   Future<void> setWorkspaceName(String name) async {

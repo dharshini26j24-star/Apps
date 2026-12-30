@@ -31,23 +31,26 @@ class PageHeader extends StatelessWidget {
       spacing: 16,
       runSpacing: 12,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.w800,
+        Semantics(
+          header: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              subtitle,
-              style: textTheme.bodyMedium?.copyWith(
-                color: colors.onSurfaceVariant,
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,

@@ -4,6 +4,8 @@ import 'package:licensia/core/localization/app_localizations.dart';
 import 'package:licensia/core/localization/localized_content.dart';
 import 'package:licensia/core/router/app_router.dart';
 import 'package:licensia/core/router/app_routes.dart';
+import 'package:licensia/core/services/tts_service.dart';
+import 'package:licensia/core/services/voice_command_router.dart';
 import 'package:licensia/core/theme/app_theme.dart';
 import 'package:licensia/features/applications/data/practical_examples_data.dart';
 import 'package:licensia/features/assessment/data/assessment_data.dart';
@@ -20,6 +22,103 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
+
+  test(
+      'VoiceCommandRouter resolves English & Tamil voice commands and high-contrast themes enforce WCAG colors',
+      () {
+    expect(
+      VoiceCommandRouter.resolveCommand('open quizzes')?.routePath,
+      AppRoutes.quizzes,
+    );
+    expect(
+      VoiceCommandRouter.resolveCommand('compare licenses')?.routePath,
+      AppRoutes.ccCompare,
+    );
+    expect(
+      VoiceCommandRouter.resolveCommand('அறிவு மையம்')?.routePath,
+      AppRoutes.knowledge,
+    );
+    expect(
+      VoiceCommandRouter.resolveCommand('பாடங்கள்')?.routePath,
+      AppRoutes.compliance,
+    );
+
+    final hcLight = LicensiaTheme.highContrastLight;
+    expect(hcLight.colorScheme.onSurface, const Color(0xFF000000));
+    expect(hcLight.colorScheme.surface, const Color(0xFFFFFFFF));
+    expect(hcLight.colorScheme.primary, const Color(0xFF003399));
+
+    final hcDark = LicensiaTheme.highContrastDark;
+    expect(hcDark.colorScheme.surface, const Color(0xFF000000));
+    expect(hcDark.colorScheme.onSurface, const Color(0xFFFFFFFF));
+  });
+
+  testWidgets(
+      'Accessibility controls adjust font scale, high-contrast theme, TTS, and voice navigation',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final router = createAppRouter(initialLocation: AppRoutes.settings);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(LicensiaApp(router: router));
+    await tester.pumpAndSettle();
+
+    final listScrollable = find.byType(Scrollable).first;
+
+    // 1. Adjust font scale to Large (120%)
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('font_scale_large')),
+      300,
+      scrollable: listScrollable,
+    );
+    await tester.ensureVisible(find.byKey(const ValueKey('font_scale_large')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('font_scale_large')));
+    await tester.pumpAndSettle();
+    expect(find.text('120% Font'), findsOneWidget);
+
+    // 2. Toggle High-Contrast Mode
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('high_contrast_switch')),
+      300,
+      scrollable: listScrollable,
+    );
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('high_contrast_switch')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('high_contrast_switch')));
+    await tester.pumpAndSettle();
+
+    // 3. Trigger Text-to-Speech test button
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('settings_tts_test_btn')),
+      300,
+      scrollable: listScrollable,
+    );
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('settings_tts_test_btn')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('settings_tts_test_btn')));
+    await tester.pumpAndSettle();
+    expect(TtsService.instance.lastSpokenText, contains('LICENSIA'));
+
+    // 4. Open Voice Navigation and navigate to Quiz Center by voice command
+    await tester.tap(find.byKey(const ValueKey('settings_voice_nav_btn')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('voice_command_field')),
+      'open quizzes',
+    );
+    await tester.tap(find.byKey(const ValueKey('voice_command_go_btn')));
+    await tester.pumpAndSettle();
+    expect(find.text('Interactive Quizzes & Assessment'), findsOneWidget);
   });
 
   test(

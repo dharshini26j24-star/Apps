@@ -10,6 +10,7 @@ import '../../../core/widgets/animated_fade_slide.dart';
 import '../../../core/widgets/licensia_button.dart';
 import '../../../core/widgets/responsive_layout.dart';
 import '../../../core/widgets/section_card.dart';
+import '../../../core/widgets/speak_button.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../profile/data/user_profile.dart';
 import '../../recommendations/data/recommendation_engine.dart';
@@ -288,11 +289,24 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
                   ),
                   const SizedBox(height: 16),
                 ],
-                Text(
-                  LocalizedContent.questionPrompt(question, lang),
-                  style: textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        LocalizedContent.questionPrompt(question, lang),
+                        style: textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    SpeakButton(
+                      key: const ValueKey('runner_speak_btn'),
+                      compact: true,
+                      text:
+                          '${scenario ?? ''} ${LocalizedContent.questionPrompt(question, lang)}',
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 18),
                 for (var i = 0; i < options.length; i++) ...[

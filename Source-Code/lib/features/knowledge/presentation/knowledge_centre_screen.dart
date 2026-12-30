@@ -9,6 +9,7 @@ import '../../../core/widgets/licensia_button.dart';
 import '../../../core/widgets/page_header.dart';
 import '../../../core/widgets/responsive_layout.dart';
 import '../../../core/widgets/section_card.dart';
+import '../../../core/widgets/speak_button.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../profile/data/user_profile.dart';
 import '../data/knowledge_base_data.dart';
@@ -391,6 +392,11 @@ class _KnowledgeArticleCard extends StatelessWidget {
                       ),
                   ],
                 ),
+              ),
+              SpeakButton(
+                key: ValueKey('speak_${article.id}'),
+                compact: true,
+                text: '${article.title}. ${article.simpleAnswer}',
               ),
               IconButton(
                 key: ValueKey('bookmark_${article.id}'),

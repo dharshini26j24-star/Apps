@@ -60,10 +60,23 @@ class _LicensiaAppState extends State<LicensiaApp> {
           return MaterialApp.router(
             title: AppConfig.appName,
             debugShowCheckedModeBanner: false,
-            theme: LicensiaTheme.light,
-            darkTheme: LicensiaTheme.dark,
+            theme: _appState.highContrast
+                ? LicensiaTheme.highContrastLight
+                : LicensiaTheme.light,
+            darkTheme: _appState.highContrast
+                ? LicensiaTheme.highContrastDark
+                : LicensiaTheme.dark,
             themeMode: _appState.themeMode,
             routerConfig: _router,
+            builder: (context, child) {
+              final media = MediaQuery.of(context);
+              return MediaQuery(
+                data: media.copyWith(
+                  textScaler: TextScaler.linear(_appState.fontScale),
+                ),
+                child: child ?? const SizedBox.shrink(),
+              );
+            },
           );
         },
       ),

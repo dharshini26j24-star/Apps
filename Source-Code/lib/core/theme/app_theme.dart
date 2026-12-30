@@ -274,4 +274,81 @@ abstract final class LicensiaTheme {
       ),
     );
   }
+
+  /// WCAG AAA High-Contrast Light theme (> 10:1 foreground/background ratio).
+  static ThemeData get highContrastLight {
+    const hcPrimary = Color(0xFF003399);
+    const hcBlack = Color(0xFF000000);
+    final base = light;
+    final scheme = base.colorScheme.copyWith(
+      primary: hcPrimary,
+      onPrimary: pureWhite,
+      primaryContainer: const Color(0xFFD6E4FF),
+      onPrimaryContainer: hcBlack,
+      secondary: const Color(0xFF004C7A),
+      onSecondary: pureWhite,
+      surface: pureWhite,
+      onSurface: hcBlack,
+      onSurfaceVariant: const Color(0xFF1E293B),
+      outline: hcBlack,
+      outlineVariant: const Color(0xFF334155),
+    );
+    return base.copyWith(
+      colorScheme: scheme,
+      scaffoldBackgroundColor: pureWhite,
+      textTheme: _buildTextTheme(base.textTheme, hcBlack, const Color(0xFF1E293B)),
+      cardTheme: CardThemeData(
+        elevation: 0,
+        color: pureWhite,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: hcBlack, width: 1.8),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          side: const BorderSide(color: hcPrimary, width: 2.0),
+          foregroundColor: hcPrimary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+      ),
+    );
+  }
+
+  /// WCAG AAA High-Contrast Dark theme.
+  static ThemeData get highContrastDark {
+    const hcBlack = Color(0xFF000000);
+    const hcPrimary = Color(0xFF93C5FD);
+    final base = dark;
+    final scheme = base.colorScheme.copyWith(
+      primary: hcPrimary,
+      onPrimary: hcBlack,
+      primaryContainer: const Color(0xFF1E3A8A),
+      onPrimaryContainer: pureWhite,
+      surface: hcBlack,
+      onSurface: pureWhite,
+      onSurfaceVariant: const Color(0xFFE2E8F0),
+      outline: pureWhite,
+      outlineVariant: const Color(0xFF94A3B8),
+    );
+    return base.copyWith(
+      colorScheme: scheme,
+      scaffoldBackgroundColor: hcBlack,
+      textTheme: _buildTextTheme(base.textTheme, pureWhite, const Color(0xFFE2E8F0)),
+      cardTheme: CardThemeData(
+        elevation: 0,
+        color: const Color(0xFF0A0F1A),
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: pureWhite, width: 1.6),
+        ),
+      ),
+    );
+  }
 }

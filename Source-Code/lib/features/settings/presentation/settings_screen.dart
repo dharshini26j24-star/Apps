@@ -12,7 +12,9 @@ import '../../../core/widgets/notifications_dialog.dart';
 import '../../../core/widgets/page_header.dart';
 import '../../../core/widgets/responsive_layout.dart';
 import '../../../core/widgets/section_card.dart';
+import '../../../core/widgets/speak_button.dart';
 import '../../../core/widgets/status_chip.dart';
+import '../../../core/widgets/voice_navigation_sheet.dart';
 import '../../profile/presentation/profile_avatar.dart';
 
 /// Application settings: account/logout, theme persistence, and diagnostics.
@@ -202,6 +204,134 @@ class SettingsScreen extends StatelessWidget {
                         onSelectionChanged: (selection) {
                           appState.setThemeMode(selection.first);
                         },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              AnimatedFadeSlide(
+                duration: const Duration(milliseconds: 510),
+                child: SectionCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.accessibility_new_rounded,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Accessibility & Assistive Tools',
+                              style: textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          StatusChip(
+                            label: '${(appState.fontScale * 100).round()}% Font',
+                            tone: StatusTone.info,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Adjust font scale, enable WCAG high-contrast colors, configure Text-to-Speech speed, and use voice-friendly navigation.',
+                        style: textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        'Adjustable Font Size',
+                        style: textTheme.labelLarge,
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          ChoiceChip(
+                            key: const ValueKey('font_scale_small'),
+                            label: const Text('Small (90%)'),
+                            selected: (appState.fontScale - 0.9).abs() < 0.03,
+                            onSelected: (_) => appState.setFontScale(0.9),
+                          ),
+                          ChoiceChip(
+                            key: const ValueKey('font_scale_normal'),
+                            label: const Text('Normal (100%)'),
+                            selected: (appState.fontScale - 1.0).abs() < 0.03,
+                            onSelected: (_) => appState.setFontScale(1.0),
+                          ),
+                          ChoiceChip(
+                            key: const ValueKey('font_scale_large'),
+                            label: const Text('Large (120%)'),
+                            selected: (appState.fontScale - 1.2).abs() < 0.03,
+                            onSelected: (_) => appState.setFontScale(1.2),
+                          ),
+                          ChoiceChip(
+                            key: const ValueKey('font_scale_xlarge'),
+                            label: const Text('Extra Large (135%)'),
+                            selected: (appState.fontScale - 1.35).abs() < 0.03,
+                            onSelected: (_) => appState.setFontScale(1.35),
+                          ),
+                        ],
+                      ),
+                      Slider(
+                        key: const ValueKey('font_scale_slider'),
+                        value: appState.fontScale,
+                        min: 0.85,
+                        max: 1.4,
+                        divisions: 11,
+                        label: '${(appState.fontScale * 100).round()}%',
+                        onChanged: (v) => appState.setFontScale(v),
+                      ),
+                      const Divider(height: 16),
+                      SwitchListTile(
+                        key: const ValueKey('high_contrast_switch'),
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('High-Contrast Colour Mode (WCAG AAA)'),
+                        subtitle: const Text(
+                          'Boosts text, button, and border contrast for low-vision clarity',
+                        ),
+                        value: appState.highContrast,
+                        onChanged: (val) => appState.setHighContrast(val),
+                      ),
+                      const Divider(height: 16),
+                      Text(
+                        'Text-to-Speech Rate (${(appState.speechRate * 100).round()}%)',
+                        style: textTheme.labelLarge,
+                      ),
+                      Slider(
+                        key: const ValueKey('tts_rate_slider'),
+                        value: appState.speechRate,
+                        min: 0.3,
+                        max: 1.0,
+                        divisions: 7,
+                        label: '${(appState.speechRate * 100).round()}%',
+                        onChanged: (v) => appState.setSpeechRate(v),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        children: [
+                          SpeakButton(
+                            key: const ValueKey('settings_tts_test_btn'),
+                            text: appState.isTamil
+                                ? 'LICENSIA சட்ட விழிப்புணர்வு மற்றும் உரிம செயலிக்கு வரவேற்கிறோம்.'
+                                : 'Welcome to LICENSIA. Text-to-speech accessibility is active.',
+                          ),
+                          LicensiaButton(
+                            key: const ValueKey('settings_voice_nav_btn'),
+                            label: 'Voice Navigation',
+                            icon: Icons.mic_rounded,
+                            variant: LicensiaButtonVariant.secondary,
+                            onPressed: () =>
+                                showVoiceNavigationDialog(context),
+                          ),
+                        ],
                       ),
                     ],
                   ),

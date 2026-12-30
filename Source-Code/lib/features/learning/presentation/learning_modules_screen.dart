@@ -9,6 +9,7 @@ import '../../../core/widgets/licensia_button.dart';
 import '../../../core/widgets/page_header.dart';
 import '../../../core/widgets/responsive_layout.dart';
 import '../../../core/widgets/section_card.dart';
+import '../../../core/widgets/speak_button.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../licenses/presentation/concept_illustration.dart';
 import '../data/learning_modules_data.dart';
@@ -167,6 +168,11 @@ class _LearningModulesScreenState extends State<LearningModulesScreen> {
                 ),
               ),
               actions: [
+                SpeakButton(
+                  key: ValueKey('reader_speak_${lesson.id}'),
+                  text:
+                      '${LocalizedContent.lessonTitle(lesson, lang)}. ${LocalizedContent.lessonSummary(lesson, lang)}. ${LocalizedContent.lessonExample(lesson, lang)}',
+                ),
                 TextButton(
                   onPressed: () => Navigator.of(ctx).pop(),
                   child: Text(s.btnClose),

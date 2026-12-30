@@ -8,6 +8,7 @@ class LocalStorageService {
   static const String _themeModeKey = 'licensia_theme_mode';
   static const String _workspaceKey = 'licensia_workspace_profile';
   static const String _userEmailKey = 'licensia_user_email';
+  static const String _accessibilityKey = 'licensia_accessibility_prefs';
 
   SharedPreferences? _prefs;
 
@@ -84,5 +85,21 @@ class LocalStorageService {
     } catch (_) {
       return false;
     }
+  }
+
+  Future<Map<String, dynamic>> getAccessibilityPrefs() async {
+    return readJson(_accessibilityKey);
+  }
+
+  Future<bool> saveAccessibilityPrefs({
+    required double fontScale,
+    required bool highContrast,
+    required double speechRate,
+  }) async {
+    return writeJson(_accessibilityKey, <String, dynamic>{
+      'fontScale': fontScale,
+      'highContrast': highContrast,
+      'speechRate': speechRate,
+    });
   }
 }

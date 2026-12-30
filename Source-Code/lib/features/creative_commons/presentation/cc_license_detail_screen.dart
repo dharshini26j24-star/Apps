@@ -9,6 +9,7 @@ import '../../../core/widgets/animated_fade_slide.dart';
 import '../../../core/widgets/licensia_button.dart';
 import '../../../core/widgets/responsive_layout.dart';
 import '../../../core/widgets/section_card.dart';
+import '../../../core/widgets/speak_button.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../profile/data/user_profile.dart';
 import '../data/cc_license_guides.dart';
@@ -66,6 +67,11 @@ class _CcLicenseDetailScreenState extends State<CcLicenseDetailScreen> {
         ),
         title: Text(guide.versionLabel),
         actions: [
+          SpeakButton(
+            key: ValueKey('cc_speak_${guide.slug}'),
+            compact: true,
+            text: '${guide.code}, ${guide.fullName}. ${guide.shortSummary}',
+          ),
           IconButton(
             key: ValueKey('cc_bookmark_${guide.slug}'),
             tooltip: isBookmarked ? 'Remove bookmark' : 'Bookmark this guide',

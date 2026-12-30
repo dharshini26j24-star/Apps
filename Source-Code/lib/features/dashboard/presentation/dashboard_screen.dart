@@ -15,6 +15,7 @@ import '../../../core/widgets/responsive_layout.dart';
 import '../../../core/widgets/section_card.dart';
 import '../../../core/widgets/stat_metric_card.dart';
 import '../../../core/widgets/status_chip.dart';
+import '../../../core/widgets/voice_navigation_sheet.dart';
 import '../../creative_commons/data/cc_license_guides.dart';
 import '../../profile/data/user_profile.dart';
 import '../../profile/presentation/profile_avatar.dart';
@@ -113,6 +114,16 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
                     runSpacing: 6,
                     children: [
                       const LanguageSwitcher(compact: true),
+                      Semantics(
+                        button: true,
+                        label: 'Voice Navigation',
+                        child: IconButton(
+                          key: const ValueKey('dashboard_voice_nav_btn'),
+                          tooltip: 'Voice Navigation',
+                          icon: const Icon(Icons.mic_outlined),
+                          onPressed: () => showVoiceNavigationDialog(context),
+                        ),
+                      ),
                       IconButton(
                         key: const ValueKey('dashboard_notifications_btn'),
                         tooltip: s.btnNotifications,
