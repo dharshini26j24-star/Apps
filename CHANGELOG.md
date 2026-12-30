@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [92d7e2d] - 2026-12-30 07:40:18 IST
+
+- **Progression**: `9370154` --> `c54badc` --> `92d7e2d`
+- **Old Commit Hash**: `9370154`
+- **New Commit Hash**: `92d7e2d`
+- **Timestamp (IST)**: `2026-12-30 07:40:18 IST`
+- **Commit Message**: `feat(assessment): add before-and-after learning assessments with improvement % and weak-area diagnostics`
+
+### Progression Summary
+Added `AssessmentBank`, `AssessmentAttempt`, and `AssessmentComparison` with parallel 8-question Pre-Learning and Post-Learning benchmarks across four competency domains (*Copyright & Ownership*, *Creative Commons Rules*, *Attribution (TASL)*, and *Commercial & Compliance*).
+Persisted `preAssessment` and `postAssessment` results in `UserProfile` and `AppState` and built `AssessmentScreen` (`/assessment`) showing Before/After scores, signed Improvement Percentage, domain comparison bars, and weak-area study links.
+Linked `/assessment` from Dashboard and Quiz Center; `flutter analyze` reported 0 issues and all 27 unit and widget tests pass.
+
+### Keylogger Report
+The newest log, `2026-12-30__07-21-30.log` (under `Common-Template/setup/keylogger/Windows/logs/`), records typing Prompt 13 to implement before-and-after learning assessments, compare results, and display improvement percentages, scores, and areas requiring improvement.
+It also captures the `commit` confirmation followed by Prompt 14 starting to be typed.
+That activity matches this commit; no files under `setup/` or the keylogger source were modified.
+
+---
+
 ## [9370154] - 2026-12-30 07:34:58 IST
 
 - **Progression**: `911eda8` --> `ea84aaf` --> `9370154`
