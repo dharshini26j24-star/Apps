@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [922f58c] - 2026-12-30 12:11:53 IST
+
+- **Progression**: `c1a6cfd` --> `35552ed` --> `922f58c`
+- **Old Commit Hash**: `c1a6cfd`
+- **New Commit Hash**: `922f58c`
+- **Timestamp (IST)**: `2026-12-30 12:11:53 IST`
+- **Commit Message**: `chore(git): ignore local keylogger logs and Common-Template folder to keep working tree clean`
+
+### Progression Summary
+Unstaged accidentally staged local keylogger `.log` files under `Common-Template/setup/keylogger/Windows/logs/` that were causing VS Code Source Control commit warnings.
+Updated `.gitignore` to ignore `**/keylogger/Windows/klog_main.exe`, `**/keylogger/Windows/logs/`, and `Common-Template/` so local session logs stay strictly local as required by repository policy.
+Verified `flutter analyze` and `dart analyze` (`0` issues across both `Source-Code` and `awareva_app`), all 6 JSON configuration files, and `node --check` on `Source-Code/firebase/functions/index.js`.
+
+### Keylogger Report
+The newest log, `2026-12-30__12-05-51.log` (under `Common-Template/setup/keylogger/Windows/logs/`), records the user in Visual Studio Code (`COMMIT_EDITMSG - Apps`) typing `commit all and fix the problems`.
+That directly reflects the user encountering the staged local keylogger logs in VS Code Source Control and requesting a clean fix and commit.
+That activity matches this commit; no files under `setup/` or the keylogger source were modified.
+
+---
+
 ## [c1a6cfd] - 2026-12-30 11:48:29 IST
 
 - **Progression**: `b9b5586` --> `df442b7` --> `c1a6cfd`
