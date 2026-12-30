@@ -5,6 +5,7 @@ import '../../features/auth/data/auth_service.dart';
 import '../../features/auth/data/auth_user.dart';
 import '../../features/learning/data/learning_modules_data.dart';
 import '../../features/learning/data/offline_lesson_storage.dart';
+import '../../features/notifications/data/notification_settings.dart';
 import '../../features/profile/data/profile_repository.dart';
 import '../../features/profile/data/user_profile.dart';
 import '../localization/app_localizations.dart';
@@ -52,6 +53,8 @@ class AppState extends ChangeNotifier {
   double _fontScale = 1.0;
   bool _highContrast = false;
   double _speechRate = 0.5;
+  NotificationPreferences _notificationPrefs = const NotificationPreferences();
+  Set<String> _readNotificationIds = <String>{};
   bool _initialized = false;
 
   ThemeMode get themeMode => _themeMode;
@@ -62,6 +65,16 @@ class AppState extends ChangeNotifier {
   double get fontScale => _fontScale;
   bool get highContrast => _highContrast;
   double get speechRate => _speechRate;
+  NotificationPreferences get notificationPrefs => _notificationPrefs;
+  List<SmartNotificationItem> get activeNotifications =>
+      NotificationEngine.buildFeed(
+        prefs: _notificationPrefs,
+        profile: _userProfile,
+        language: language,
+        readIds: _readNotificationIds,
+      );
+  int get unreadNotificationCount =>
+      activeNotifications.where((item) => !item.isRead).length;
   String get workspaceName => _workspaceName;
   AuthUser? get currentUser => _currentUser;
   UserProfile get userProfile => _userProfile;
@@ -107,6 +120,13 @@ class AppState extends ChangeNotifier {
     _highContrast = (a11y['highContrast'] as bool?) ?? false;
     _speechRate = ((a11y['speechRate'] as num?)?.toDouble() ?? 0.5).clamp(0.3, 1.0);
     await TtsService.instance.setSpeechRate(_speechRate);
+    final notifRaw = await _storage.getNotificationPrefs();
+    _notificationPrefs = notifRaw.isEmpty
+        ? NotificationPreferences(
+            masterEnabled: _userProfile.notificationsEnabled,
+          )
+        : NotificationPreferences.fromJson(notifRaw);
+    _readNotificationIds = (await _storage.getReadNotificationIds()).toSet();
     _offlineLessons = await _offlineLessonStorage.loadAll();
     final syncMeta = await _cloudSyncService.loadSyncMeta();
     final detectedOnline = await _cloudSyncService.checkOnline();
@@ -173,6 +193,41 @@ class AppState extends ChangeNotifier {
       highContrast: _highContrast,
       speechRate: _speechRate,
     );
+  }
+
+  Future<void> updateNotificationPreferences(
+    NotificationPreferences prefs,
+  ) async {
+    _notificationPrefs = prefs;
+    if (_userProfile.notificationsEnabled != prefs.masterEnabled) {
+      _userProfile = _userProfile.copyWith(
+        notificationsEnabled: prefs.masterEnabled,
+      );
+      await _profileRepository.saveProfile(_userProfile);
+    }
+    notifyListeners();
+    await _storage.saveNotificationPrefs(prefs.toJson());
+    await _queueOrSyncChange();
+  }
+
+  Future<void> markNotificationRead(String id) async {
+    if (_readNotificationIds.contains(id)) return;
+    _readNotificationIds = Set<String>.from(_readNotificationIds)..add(id);
+    notifyListeners();
+    await _storage.saveReadNotificationIds(_readNotificationIds.toList());
+  }
+
+  Future<void> markAllNotificationsRead() async {
+    final ids = activeNotifications.map((item) => item.id).toSet();
+    _readNotificationIds = Set<String>.from(_readNotificationIds)..addAll(ids);
+    notifyListeners();
+    await _storage.saveReadNotificationIds(_readNotificationIds.toList());
+  }
+
+  Future<void> resetReadNotifications() async {
+    _readNotificationIds = <String>{};
+    notifyListeners();
+    await _storage.saveReadNotificationIds(const <String>[]);
   }
 
   Future<void> setWorkspaceName(String name) async {

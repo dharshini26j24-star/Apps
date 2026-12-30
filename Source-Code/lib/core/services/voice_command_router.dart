@@ -67,6 +67,11 @@ abstract final class VoiceCommandRouter {
       labelTa: 'சேமித்தவை & குறிப்புகள்',
     ),
     VoiceNavigationMatch(
+      routePath: AppRoutes.notifications,
+      labelEn: 'Notifications & Reminders',
+      labelTa: 'அறிவிப்புகள் & நினைவூட்டல்கள்',
+    ),
+    VoiceNavigationMatch(
       routePath: AppRoutes.profile,
       labelEn: 'User Profile',
       labelTa: 'சுயவிவரம்',
@@ -109,11 +114,14 @@ abstract final class VoiceCommandRouter {
     if (text.contains('note') || text.contains('saved') || text.contains('fav') || text.contains('bookmark') || text.contains('குறிப்பு')) {
       return quickCommands[9];
     }
-    if (text.contains('profile') || text.contains('சுயவிவர')) {
+    if (text.contains('notif') || text.contains('remind') || text.contains('alert') || text.contains('அறிவிப்பு') || text.contains('நினைவூட்ட')) {
       return quickCommands[10];
     }
-    if (text.contains('setting') || text.contains('accessib') || text.contains('font') || text.contains('அமைப்பு')) {
+    if (text.contains('profile') || text.contains('சுயவிவர')) {
       return quickCommands[11];
+    }
+    if (text.contains('setting') || text.contains('accessib') || text.contains('font') || text.contains('அமைப்பு')) {
+      return quickCommands[12];
     }
     if (text.contains('home') || text.contains('dashboard') || text.contains('முகப்பு')) {
       return quickCommands[0];

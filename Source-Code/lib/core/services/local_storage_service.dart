@@ -9,6 +9,8 @@ class LocalStorageService {
   static const String _workspaceKey = 'licensia_workspace_profile';
   static const String _userEmailKey = 'licensia_user_email';
   static const String _accessibilityKey = 'licensia_accessibility_prefs';
+  static const String _notificationPrefsKey = 'licensia_notification_prefs';
+  static const String _readNotificationsKey = 'licensia_read_notifications';
 
   SharedPreferences? _prefs;
 
@@ -101,5 +103,23 @@ class LocalStorageService {
       'highContrast': highContrast,
       'speechRate': speechRate,
     });
+  }
+
+  Future<Map<String, dynamic>> getNotificationPrefs() async {
+    return readJson(_notificationPrefsKey);
+  }
+
+  Future<bool> saveNotificationPrefs(Map<String, dynamic> prefs) async {
+    return writeJson(_notificationPrefsKey, prefs);
+  }
+
+  Future<List<String>> getReadNotificationIds() async {
+    final data = await readJson(_readNotificationsKey);
+    final raw = data['ids'];
+    return raw is List ? raw.whereType<String>().toList() : <String>[];
+  }
+
+  Future<bool> saveReadNotificationIds(List<String> ids) async {
+    return writeJson(_readNotificationsKey, <String, dynamic>{'ids': ids});
   }
 }

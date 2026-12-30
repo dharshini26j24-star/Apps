@@ -65,13 +65,29 @@ class SettingsScreen extends StatelessWidget {
                       const SizedBox(height: 12),
                       const LanguageSwitcher(),
                       const SizedBox(height: 14),
-                      LicensiaButton(
-                        key: const ValueKey('settings_notifications_btn'),
-                        label: s.settingsNotificationsTitle,
-                        icon: Icons.notifications_active_outlined,
-                        variant: LicensiaButtonVariant.secondary,
-                        onPressed: () =>
-                            showLocalizedNotificationsDialog(context),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        children: [
+                          LicensiaButton(
+                            key: const ValueKey('settings_notifications_btn'),
+                            label: s.settingsNotificationsTitle,
+                            icon: Icons.notifications_active_outlined,
+                            variant: LicensiaButtonVariant.secondary,
+                            onPressed: () =>
+                                showLocalizedNotificationsDialog(context),
+                          ),
+                          LicensiaButton(
+                            key: const ValueKey(
+                                'settings_notification_center_btn'),
+                            label: appState.notificationPrefs.masterEnabled
+                                ? 'Reminder Settings (${appState.notificationPrefs.enabledCategoryCount}/4 On)'
+                                : 'Reminder Settings (Paused)',
+                            icon: Icons.tune_rounded,
+                            onPressed: () =>
+                                context.push(AppRoutes.notifications),
+                          ),
+                        ],
                       ),
                     ],
                   ),

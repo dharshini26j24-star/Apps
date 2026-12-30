@@ -736,6 +736,14 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
                                 onPressed: () => context.push(AppRoutes.saved),
                               ),
                               LicensiaButton(
+                                key: const ValueKey('dashboard_reminders_btn'),
+                                label: 'Reminders & Alerts',
+                                icon: Icons.notifications_active_outlined,
+                                variant: LicensiaButtonVariant.secondary,
+                                onPressed: () =>
+                                    context.push(AppRoutes.notifications),
+                              ),
+                              LicensiaButton(
                                 label: s.btnMyProfile,
                                 icon: Icons.person_outline_rounded,
                                 variant: LicensiaButtonVariant.outline,

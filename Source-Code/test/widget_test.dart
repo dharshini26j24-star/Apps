@@ -14,6 +14,7 @@ import 'package:licensia/features/auth/data/auth_validators.dart';
 import 'package:licensia/features/creative_commons/data/cc_license_guides.dart';
 import 'package:licensia/features/knowledge/data/knowledge_base_data.dart';
 import 'package:licensia/features/learning/data/learning_modules_data.dart';
+import 'package:licensia/features/notifications/data/notification_settings.dart';
 import 'package:licensia/features/profile/data/user_profile.dart';
 import 'package:licensia/features/quizzes/data/quiz_bank.dart';
 import 'package:licensia/features/recommendations/data/recommendation_engine.dart';
@@ -23,6 +24,154 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
+
+  test(
+      'NotificationPreferences & NotificationEngine generate all 4 reminder types and respect user settings',
+      () async {
+    const customPrefs = NotificationPreferences(
+      masterEnabled: true,
+      dailyTipsEnabled: true,
+      lessonRemindersEnabled: true,
+      unfinishedLearningEnabled: true,
+      quizNotificationsEnabled: false,
+      reminderTime: '06:00 PM',
+      reminderFrequency: 'Weekdays',
+      quietHoursEnabled: true,
+    );
+    final roundTrip = NotificationPreferences.fromJson(customPrefs.toJson());
+    expect(roundTrip.enabledCategoryCount, 3);
+    expect(roundTrip.reminderTime, '06:00 PM');
+    expect(roundTrip.reminderFrequency, 'Weekdays');
+    expect(roundTrip.quietHoursEnabled, isTrue);
+
+    final state = AppState();
+    await state.initialize();
+
+    // Default feed includes all 4 notification categories
+    expect(state.activeNotifications.length, 4);
+    expect(state.unreadNotificationCount, 4);
+    expect(
+      state.activeNotifications.map((e) => e.category).toSet(),
+      NotificationCategory.values.toSet(),
+    );
+
+    // Updating preferences immediately filters active notifications
+    await state.updateNotificationPreferences(customPrefs);
+    expect(state.activeNotifications.length, 3);
+    expect(
+      state.activeNotifications
+          .any((e) => e.category == NotificationCategory.quizNotification),
+      isFalse,
+    );
+
+    // Mark all read zeroes unread count
+    await state.markAllNotificationsRead();
+    expect(state.unreadNotificationCount, 0);
+
+    // Master mute disables all notifications
+    await state.updateNotificationPreferences(
+      customPrefs.copyWith(masterEnabled: false),
+    );
+    expect(state.activeNotifications, isEmpty);
+
+    // Voice routing resolves reminders / notifications
+    expect(
+      VoiceCommandRouter.resolveCommand('open reminders')?.routePath,
+      AppRoutes.notifications,
+    );
+    state.dispose();
+  });
+
+  testWidgets(
+      'NotificationsScreen controls daily tips, lesson reminders, unfinished learning, quiz alerts, and schedule',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final router = createAppRouter(initialLocation: AppRoutes.notifications);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(LicensiaApp(router: router));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Notifications & Learning Reminders'), findsOneWidget);
+    expect(find.text('4/4'), findsOneWidget);
+
+    final listScrollable = find.byType(Scrollable).first;
+
+    // Toggle off Quiz Notifications -> drops to 3/4
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('notif_toggle_quiz_notifications')),
+      300,
+      scrollable: listScrollable,
+    );
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('notif_toggle_quiz_notifications')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('notif_toggle_quiz_notifications')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('3/4 On'), findsOneWidget);
+
+    // Change schedule time to 06:00 PM & enable Quiet Hours
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('notif_time_06:00 PM')),
+      300,
+      scrollable: listScrollable,
+    );
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('notif_time_06:00 PM')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('notif_time_06:00 PM')));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('notif_quiet_hours_switch')),
+      300,
+      scrollable: listScrollable,
+    );
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('notif_quiet_hours_switch')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('notif_quiet_hours_switch')));
+    await tester.pumpAndSettle();
+
+    // Pause all notifications via master switch
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('notif_master_switch')),
+      -300,
+      scrollable: listScrollable,
+    );
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('notif_master_switch')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('notif_master_switch')));
+    await tester.pumpAndSettle();
+    expect(find.text('All Muted'), findsOneWidget);
+
+    // Re-enable and send Test Notification preview
+    await tester.tap(find.byKey(const ValueKey('notif_master_switch')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('notif_test_preview_btn')),
+      -300,
+      scrollable: listScrollable,
+    );
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('notif_test_preview_btn')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('notif_test_preview_btn')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Preview: Daily Learning Tip'), findsOneWidget);
   });
 
   test(
