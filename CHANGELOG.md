@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [c5e2607] - 2026-12-30 08:19:49 IST
+
+- **Progression**: `15bc227` --> `dd97b52` --> `c5e2607`
+- **Old Commit Hash**: `15bc227`
+- **New Commit Hash**: `c5e2607`
+- **Timestamp (IST)**: `2026-12-30 08:19:49 IST`
+- **Commit Message**: `feat(i18n): add English and Tamil translations with live language switcher for nav, lessons, quizzes, buttons, and notifications`
+
+### Progression Summary
+Added `AppStrings` and `LocalizedContent` providing complete English (`en`) and Tamil (`தமிழ்`) translations for navigation destinations, action buttons, all three learning modules and nine lessons, all quiz packs/questions/options/explanations, and in-app notifications.
+Built reusable `LanguageSwitcher` (`EN | தமிழ்`) and `showLocalizedNotificationsDialog`, synced persistently with `AppState.language` and `UserProfile.preferredLanguage`.
+Updated `AdaptiveShell`, `PageHeader`, `WelcomeScreen`, `DashboardScreen`, `LearningModulesScreen`, `QuizCenterScreen`, `QuizRunnerScreen`, and `SettingsScreen`; `flutter analyze` reported 0 issues and all 33 tests pass.
+
+### Keylogger Report
+The newest log, `2026-12-30__08-01-13.log` (under `Common-Template/setup/keylogger/Windows/logs/`), records typing Prompt 16 to implement English and Tamil translations with a language switcher covering lessons, buttons, navigation, quizzes, and notifications.
+It also shows the `commit` confirmation followed by Prompt 17 starting to be typed.
+That activity matches this commit; no files under `setup/` or the keylogger source were modified.
+
+---
+
 ## [15bc227] - 2026-12-30 08:11:25 IST
 
 - **Progression**: `3a634f5` --> `c153f3f` --> `15bc227`
