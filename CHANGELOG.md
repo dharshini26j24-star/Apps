@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [15bc227] - 2026-12-30 08:11:25 IST
+
+- **Progression**: `3a634f5` --> `c153f3f` --> `15bc227`
+- **Old Commit Hash**: `3a634f5`
+- **New Commit Hash**: `15bc227`
+- **Timestamp (IST)**: `2026-12-30 08:11:25 IST`
+- **Commit Message**: `feat(knowledge): add searchable legal knowledge centre with verified answers and legal advice guidance`
+
+### Progression Summary
+Added `KnowledgeBase` with verified plain-language entries across three categories (*Legal Terms*, *License Info*, and *Educational Q&As*), complete with verified source citations, risk flags (`requiresLegalCounsel`), and relevance-ranked search.
+Built `KnowledgeCentreScreen` (`/knowledge`) featuring an upfront educational-only disclaimer explaining when professional legal advice is required, live search, category and quick-search chips, synced bookmarks, and safe non-hallucinated empty states.
+Linked `/knowledge` from Dashboard; `flutter analyze` reported 0 issues and all 31 unit and widget tests pass.
+
+### Keylogger Report
+The newest log, `2026-12-30__08-01-13.log` (under `Common-Template/setup/keylogger/Windows/logs/`), records typing Prompt 15 for a searchable knowledge centre covering legal terms, license information, educational questions, verified answers, and legal-advice boundaries.
+It also shows the `commit` confirmation followed by Prompt 16 starting to be typed.
+That activity matches this commit; no files under `setup/` or the keylogger source were modified.
+
+---
+
 ## [3a634f5] - 2026-12-30 08:05:33 IST
 
 - **Progression**: `92d7e2d` --> `84ea12d` --> `3a634f5`
