@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app.dart' show RainWaterApp;
 import '../../features/applications/presentation/applications_screen.dart';
+import '../../features/assessment/presentation/assessment_screen.dart';
 import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
@@ -85,6 +86,11 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.welcome}) {
             quizId: id,
           );
         },
+      ),
+      GoRoute(
+        path: AppRoutes.assessment,
+        name: AppRoutes.assessmentName,
+        builder: (context, state) => const AssessmentScreen(),
       ),
       GoRoute(
         path: AppRoutes.ccDetail,

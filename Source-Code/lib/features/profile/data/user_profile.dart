@@ -1,3 +1,5 @@
+import '../../assessment/data/assessment_data.dart';
+
 /// Available preferred languages for LICENSIA users.
 const List<String> kSupportedLanguages = <String>[
   'English',
@@ -168,6 +170,8 @@ class UserProfile {
     required this.learningProgress,
     required this.quizHistory,
     required this.bookmarks,
+    this.preAssessment,
+    this.postAssessment,
   });
 
   final String name;
@@ -180,6 +184,8 @@ class UserProfile {
   final LearningProgress learningProgress;
   final List<QuizHistoryEntry> quizHistory;
   final List<BookmarkItem> bookmarks;
+  final AssessmentAttempt? preAssessment;
+  final AssessmentAttempt? postAssessment;
 
   String get initials {
     final parts = name
@@ -205,6 +211,9 @@ class UserProfile {
     LearningProgress? learningProgress,
     List<QuizHistoryEntry>? quizHistory,
     List<BookmarkItem>? bookmarks,
+    AssessmentAttempt? preAssessment,
+    AssessmentAttempt? postAssessment,
+    bool clearAssessments = false,
   }) {
     return UserProfile(
       name: name ?? this.name,
@@ -217,6 +226,10 @@ class UserProfile {
       learningProgress: learningProgress ?? this.learningProgress,
       quizHistory: quizHistory ?? this.quizHistory,
       bookmarks: bookmarks ?? this.bookmarks,
+      preAssessment:
+          clearAssessments ? null : (preAssessment ?? this.preAssessment),
+      postAssessment:
+          clearAssessments ? null : (postAssessment ?? this.postAssessment),
     );
   }
 
@@ -231,12 +244,16 @@ class UserProfile {
         'learningProgress': learningProgress.toJson(),
         'quizHistory': quizHistory.map((e) => e.toJson()).toList(),
         'bookmarks': bookmarks.map((e) => e.toJson()).toList(),
+        'preAssessment': preAssessment?.toJson(),
+        'postAssessment': postAssessment?.toJson(),
       };
 
   factory UserProfile.fromJson(Map<String, dynamic> json) {
     final rawQuiz = json['quizHistory'];
     final rawBookmarks = json['bookmarks'];
     final rawProgress = json['learningProgress'];
+    final rawPre = json['preAssessment'];
+    final rawPost = json['postAssessment'];
 
     return UserProfile(
       name: (json['name'] as String?) ?? 'LICENSIA Member',
@@ -250,7 +267,7 @@ class UserProfile {
           ? LearningProgress.fromJson(rawProgress)
           : const LearningProgress(
               completedModules: 4,
-              totalModules: 6,
+              totalModules: 9,
               streakDays: 5,
               hoursLearned: 3.5,
             ),
@@ -266,6 +283,12 @@ class UserProfile {
               .map(BookmarkItem.fromJson)
               .toList()
           : const <BookmarkItem>[],
+      preAssessment: rawPre is Map<String, dynamic>
+          ? AssessmentAttempt.fromJson(rawPre)
+          : null,
+      postAssessment: rawPost is Map<String, dynamic>
+          ? AssessmentAttempt.fromJson(rawPost)
+          : null,
     );
   }
 

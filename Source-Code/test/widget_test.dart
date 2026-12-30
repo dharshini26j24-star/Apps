@@ -4,6 +4,7 @@ import 'package:licensia/core/router/app_router.dart';
 import 'package:licensia/core/router/app_routes.dart';
 import 'package:licensia/core/theme/app_theme.dart';
 import 'package:licensia/features/applications/data/practical_examples_data.dart';
+import 'package:licensia/features/assessment/data/assessment_data.dart';
 import 'package:licensia/features/auth/data/auth_validators.dart';
 import 'package:licensia/features/creative_commons/data/cc_license_guides.dart';
 import 'package:licensia/features/learning/data/learning_modules_data.dart';
@@ -15,6 +16,108 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
+
+  test(
+      'AssessmentComparison calculates improvement percentage and areas requiring improvement',
+      () {
+    const pre = AssessmentAttempt(
+      phase: AssessmentPhase.pre,
+      totalScore: 2,
+      totalQuestions: 8,
+      domainScores: <String, int>{
+        'domain_copyright': 1,
+        'domain_cc': 1,
+        'domain_attribution': 0,
+        'domain_compliance': 0,
+      },
+      domainTotals: <String, int>{
+        'domain_copyright': 2,
+        'domain_cc': 2,
+        'domain_attribution': 2,
+        'domain_compliance': 2,
+      },
+      completedAt: '2026-12-30',
+    );
+    const post = AssessmentAttempt(
+      phase: AssessmentPhase.post,
+      totalScore: 6,
+      totalQuestions: 8,
+      domainScores: <String, int>{
+        'domain_copyright': 2,
+        'domain_cc': 2,
+        'domain_attribution': 2,
+        'domain_compliance': 0,
+      },
+      domainTotals: <String, int>{
+        'domain_copyright': 2,
+        'domain_cc': 2,
+        'domain_attribution': 2,
+        'domain_compliance': 2,
+      },
+      completedAt: '2026-12-30',
+    );
+
+    final comp = AssessmentComparison.compute(pre: pre, post: post);
+    expect(comp.improvementPoints, 50);
+    expect(comp.formattedImprovement, '+50%');
+    expect(comp.areasRequiringImprovement.length, 1);
+    expect(
+      comp.areasRequiringImprovement.first.domain.id,
+      'domain_compliance',
+    );
+  });
+
+  testWidgets(
+      'AssessmentScreen runs Pre and Post assessments, shows improvement % and weak areas',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final router = createAppRouter(initialLocation: AppRoutes.assessment);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(LicensiaApp(router: router));
+    await tester.pumpAndSettle();
+
+    // 1. Run Pre-Learning Assessment (get 2/8 = 25% correct: Q1 & Q2 right, Q3-Q8 wrong)
+    await tester.tap(find.byKey(const ValueKey('start_pre_assessment_btn')));
+    await tester.pumpAndSettle();
+    for (var i = 0; i < AssessmentBank.preQuestions.length; i++) {
+      final q = AssessmentBank.preQuestions[i];
+      final pick = i < 2 ? q.correctIndex : (q.correctIndex + 1) % q.options.length;
+      await tester.tap(find.byKey(ValueKey('assess_opt_$pick')));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('25%'), findsWidgets);
+
+    // 2. Run Post-Learning Assessment (get 6/8 = 75% correct: Q1-Q6 right, Q7-Q8 wrong)
+    await tester.tap(find.byKey(const ValueKey('start_post_assessment_btn')));
+    await tester.pumpAndSettle();
+    for (var i = 0; i < AssessmentBank.postQuestions.length; i++) {
+      final q = AssessmentBank.postQuestions[i];
+      final pick = i < 6 ? q.correctIndex : (q.correctIndex + 1) % q.options.length;
+      await tester.tap(find.byKey(ValueKey('assess_opt_$pick')));
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.text('25%'), findsOneWidget);
+    expect(find.text('75%'), findsOneWidget);
+    expect(find.text('+50%'), findsOneWidget);
+
+    // Areas Requiring Improvement flags Commercial & Compliance
+    final listScrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('study_weak_domain_compliance')),
+      300,
+      scrollable: listScrollable,
+    );
+    expect(
+      find.byKey(const ValueKey('study_weak_domain_compliance')),
+      findsOneWidget,
+    );
   });
 
   test('QuizBank includes Multiple-Choice, True/False, and Scenario-Based questions with explanations',
@@ -53,9 +156,20 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Interactive Quizzes & Assessment'), findsOneWidget);
+    final initialScrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('3 Recorded'),
+      300,
+      scrollable: initialScrollable,
+    );
     expect(find.text('3 Recorded'), findsOneWidget);
 
     // Launch Creative Commons & Attribution Mastery pack (1 MCQ, 1 T/F, 1 Scenario)
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('launch_pack_quiz_cc_mastery')),
+      -300,
+      scrollable: initialScrollable,
+    );
     await tester.ensureVisible(
       find.byKey(const ValueKey('launch_pack_quiz_cc_mastery')),
     );

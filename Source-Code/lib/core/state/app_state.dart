@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/assessment/data/assessment_data.dart';
 import '../../features/auth/data/auth_service.dart';
 import '../../features/auth/data/auth_user.dart';
 import '../../features/learning/data/learning_modules_data.dart';
@@ -33,6 +34,12 @@ class AppState extends ChangeNotifier {
   String get workspaceName => _workspaceName;
   AuthUser? get currentUser => _currentUser;
   UserProfile get userProfile => _userProfile;
+  AssessmentAttempt? get preAssessment => _userProfile.preAssessment;
+  AssessmentAttempt? get postAssessment => _userProfile.postAssessment;
+  AssessmentComparison get assessmentComparison => AssessmentComparison.compute(
+        pre: _userProfile.preAssessment,
+        post: _userProfile.postAssessment,
+      );
   String? get userEmail => _currentUser?.email;
   bool get isSignedIn => _currentUser != null && !_currentUser!.isGuest;
   bool get isGuest => _currentUser?.isGuest ?? false;
@@ -127,6 +134,31 @@ class AppState extends ChangeNotifier {
   Future<void> recordQuizResult(QuizHistoryEntry entry) async {
     final updated = <QuizHistoryEntry>[entry, ..._userProfile.quizHistory];
     _userProfile = _userProfile.copyWith(quizHistory: updated);
+    notifyListeners();
+    await _profileRepository.saveProfile(_userProfile);
+  }
+
+  Future<void> saveAssessmentAttempt(AssessmentAttempt attempt) async {
+    final historyEntry = QuizHistoryEntry(
+      id: 'assess_${attempt.phase.name}_${DateTime.now().millisecondsSinceEpoch}',
+      topicTitle: attempt.phase == AssessmentPhase.pre
+          ? 'Pre-Learning Assessment'
+          : 'Post-Learning Assessment',
+      score: attempt.totalScore,
+      totalQuestions: attempt.totalQuestions,
+      completedAt: attempt.completedAt,
+    );
+    _userProfile = _userProfile.copyWith(
+      preAssessment: attempt.phase == AssessmentPhase.pre ? attempt : null,
+      postAssessment: attempt.phase == AssessmentPhase.post ? attempt : null,
+      quizHistory: <QuizHistoryEntry>[historyEntry, ..._userProfile.quizHistory],
+    );
+    notifyListeners();
+    await _profileRepository.saveProfile(_userProfile);
+  }
+
+  Future<void> resetAssessments() async {
+    _userProfile = _userProfile.copyWith(clearAssessments: true);
     notifyListeners();
     await _profileRepository.saveProfile(_userProfile);
   }

@@ -670,6 +670,14 @@ class _LicensiaDashboardScreenState extends State<LicensiaDashboardScreen> {
                                     context.push(AppRoutes.quizzes),
                               ),
                               LicensiaButton(
+                                key: const ValueKey('dashboard_assessment_btn'),
+                                label: 'Pre/Post Assessment',
+                                icon: Icons.trending_up_rounded,
+                                variant: LicensiaButtonVariant.outline,
+                                onPressed: () =>
+                                    context.push(AppRoutes.assessment),
+                              ),
+                              LicensiaButton(
                                 label: 'Profile',
                                 icon: Icons.person_outline_rounded,
                                 variant: LicensiaButtonVariant.outline,

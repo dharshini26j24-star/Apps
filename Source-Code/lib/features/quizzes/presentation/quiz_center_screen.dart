@@ -151,6 +151,13 @@ class QuizCenterScreen extends StatelessWidget {
                               onPressed: () =>
                                   context.push('/quizzes/practice_scenario'),
                             ),
+                            LicensiaButton(
+                              key: const ValueKey('open_assessment_btn'),
+                              label: 'Pre / Post Assessment',
+                              icon: Icons.trending_up_rounded,
+                              onPressed: () =>
+                                  context.push(AppRoutes.assessment),
+                            ),
                           ],
                         ),
                       ],
